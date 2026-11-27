@@ -1,0 +1,191 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:volleyball_finder/core/constants/app_strings.dart';
+import 'package:volleyball_finder/features/courts/domain/entities/court.dart';
+import 'package:volleyball_finder/features/courts/domain/repositories/court_repository.dart';
+import 'package:volleyball_finder/features/courts/presentation/cubit/court_list_cubit.dart';
+import 'package:volleyball_finder/features/courts/presentation/cubit/court_list_state.dart';
+
+class MockCourtRepository extends Mock implements CourtRepository {}
+
+void main() {
+  late MockCourtRepository mockRepository;
+
+  final baseDate = DateTime(2026, 1, 1);
+  final indoorCourt = Court(
+    id: '1',
+    name: 'Nhà thi đấu Cầu Giấy',
+    address: '35 Trần Quý Kiên',
+    city: 'Hà Nội',
+    district: 'Cầu Giấy',
+    location: const GeoPointData(latitude: 21.0369, longitude: 105.7905),
+    geohash: 'w7er0z',
+    type: CourtType.indoor,
+    surface: CourtSurface.wood,
+    courtCount: 3,
+    priceMin: 200000,
+    priceMax: 300000,
+    openHours: const {'mon': '06:00-22:00'},
+    amenities: const [CourtAmenity.lights, CourtAmenity.parking],
+    ratingAvg: 4.8,
+    ratingCount: 42,
+    createdAt: baseDate,
+    updatedAt: baseDate,
+  );
+
+  final beachCourt = Court(
+    id: '2',
+    name: 'Sân bóng chuyền bãi biển Mỹ Đình',
+    address: 'Lê Đức Thọ',
+    city: 'Hà Nội',
+    district: 'Nam Từ Liêm',
+    location: const GeoPointData(latitude: 21.0205, longitude: 105.7641),
+    geohash: 'w7er07',
+    type: CourtType.beach,
+    surface: CourtSurface.sand,
+    courtCount: 4,
+    priceMin: 180000,
+    priceMax: 260000,
+    openHours: const {'mon': '06:00-22:00'},
+    amenities: const [CourtAmenity.lights, CourtAmenity.shower],
+    ratingAvg: 4.9,
+    ratingCount: 51,
+    createdAt: baseDate,
+    updatedAt: baseDate,
+  );
+
+  setUpAll(() {
+    registerFallbackValue(const CourtFilter());
+  });
+
+  setUp(() {
+    mockRepository = MockCourtRepository();
+  });
+
+  group('CourtListCubit', () {
+    test('trạng thái khởi tạo là initial với danh sách rỗng', () {
+      final cubit = CourtListCubit(courtRepository: mockRepository);
+      expect(cubit.state, const CourtListState());
+      cubit.close();
+    });
+
+    blocTest<CourtListCubit, CourtListState>(
+      'loadCourts phát ra [loading, success] khi tải thành công',
+      build: () {
+        when(
+          () => mockRepository.getCourts(filter: any(named: 'filter')),
+        ).thenAnswer((_) async => [indoorCourt, beachCourt]);
+        return CourtListCubit(courtRepository: mockRepository);
+      },
+      act: (cubit) => cubit.loadCourts(),
+      expect: () => [
+        const CourtListState(status: CourtListStatus.loading),
+        CourtListState(
+          status: CourtListStatus.success,
+          courts: [indoorCourt, beachCourt],
+        ),
+      ],
+      verify: (_) {
+        verify(() => mockRepository.getCourts(filter: const CourtFilter()))
+            .called(1);
+      },
+    );
+
+    blocTest<CourtListCubit, CourtListState>(
+      'loadCourts phát ra [loading, failure] khi repository ném lỗi',
+      build: () {
+        when(
+          () => mockRepository.getCourts(filter: any(named: 'filter')),
+        ).thenThrow(Exception('network error'));
+        return CourtListCubit(courtRepository: mockRepository);
+      },
+      act: (cubit) => cubit.loadCourts(),
+      expect: () => const [
+        CourtListState(status: CourtListStatus.loading),
+        CourtListState(
+          status: CourtListStatus.failure,
+          errorMessage: AppStrings.loadCourtsError,
+        ),
+      ],
+    );
+
+    blocTest<CourtListCubit, CourtListState>(
+      'searchChanged cập nhật query và gọi lại getCourts',
+      build: () {
+        when(
+          () => mockRepository.getCourts(
+            filter: const CourtFilter(query: 'Cầu Giấy'),
+          ),
+        ).thenAnswer((_) async => [indoorCourt]);
+        return CourtListCubit(courtRepository: mockRepository);
+      },
+      act: (cubit) => cubit.searchChanged('Cầu Giấy'),
+      expect: () => [
+        const CourtListState(filter: CourtFilter(query: 'Cầu Giấy')),
+        const CourtListState(
+          status: CourtListStatus.loading,
+          filter: CourtFilter(query: 'Cầu Giấy'),
+        ),
+        CourtListState(
+          status: CourtListStatus.success,
+          courts: [indoorCourt],
+          filter: const CourtFilter(query: 'Cầu Giấy'),
+        ),
+      ],
+      verify: (_) {
+        verify(
+          () => mockRepository.getCourts(
+            filter: const CourtFilter(query: 'Cầu Giấy'),
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<CourtListCubit, CourtListState>(
+      'filterByType lọc theo loại sân và cho phép bỏ lọc về tất cả',
+      build: () {
+        when(
+          () => mockRepository.getCourts(
+            filter: const CourtFilter(type: CourtType.beach),
+          ),
+        ).thenAnswer((_) async => [beachCourt]);
+        when(
+          () => mockRepository.getCourts(filter: const CourtFilter()),
+        ).thenAnswer((_) async => [indoorCourt, beachCourt]);
+        return CourtListCubit(courtRepository: mockRepository);
+      },
+      act: (cubit) async {
+        await cubit.filterByType(CourtType.beach);
+        await cubit.filterByType(null);
+      },
+      expect: () => [
+        const CourtListState(filter: CourtFilter(type: CourtType.beach)),
+        const CourtListState(
+          status: CourtListStatus.loading,
+          filter: CourtFilter(type: CourtType.beach),
+        ),
+        CourtListState(
+          status: CourtListStatus.success,
+          courts: [beachCourt],
+          filter: const CourtFilter(type: CourtType.beach),
+        ),
+        CourtListState(
+          status: CourtListStatus.success,
+          courts: [beachCourt],
+          filter: const CourtFilter(),
+        ),
+        CourtListState(
+          status: CourtListStatus.loading,
+          courts: [beachCourt],
+          filter: const CourtFilter(),
+        ),
+        CourtListState(
+          status: CourtListStatus.success,
+          courts: [indoorCourt, beachCourt],
+          filter: const CourtFilter(),
+        ),
+      ],
+    );
+  });
+}
