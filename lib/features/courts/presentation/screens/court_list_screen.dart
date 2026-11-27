@@ -44,100 +44,150 @@ class _CourtListViewState extends State<_CourtListView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(AppStrings.courtListTitle),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: BlocBuilder<CourtListCubit, CourtListState>(
-              buildWhen: (prev, curr) => prev.filter.query != curr.filter.query,
-              builder: (context, state) {
-                return TextField(
-                  controller: _searchController,
-                  textInputAction: TextInputAction.search,
-                  onChanged: context.read<CourtListCubit>().searchChanged,
-                  decoration: InputDecoration(
-                    hintText: AppStrings.searchHint,
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: state.filter.query.isNotEmpty
-                        ? IconButton(
-                            onPressed: () {
-                              _searchController.clear();
-                              context.read<CourtListCubit>().searchChanged('');
-                            },
-                            icon: const Icon(Icons.close_rounded),
-                          )
-                        : null,
-                  ),
-                );
-              },
+    return BlocListener<CourtListCubit, CourtListState>(
+      // Chỉ hiện SnackBar lỗi khi đã có dữ liệu cũ (tránh trùng với ErrorView)
+      listenWhen: (prev, curr) =>
+          curr.status == CourtListStatus.failure && curr.courts.isNotEmpty,
+      listener: (context, state) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(state.errorMessage ?? AppStrings.genericError),
+              action: SnackBarAction(
+                label: AppStrings.retry,
+                onPressed: () => context.read<CourtListCubit>().loadCourts(),
+              ),
             ),
-          ),
-          _CourtTypeFilterBar(),
-          Expanded(
-            child: BlocBuilder<CourtListCubit, CourtListState>(
-              builder: (context, state) {
-                switch (state.status) {
-                  case CourtListStatus.initial:
-                  case CourtListStatus.loading:
-                    return const Center(child: CircularProgressIndicator());
-                  case CourtListStatus.failure:
-                    return ErrorView(
-                      message: state.errorMessage ?? AppStrings.genericError,
-                      onRetry: () => context.read<CourtListCubit>().loadCourts(),
-                    );
-                  case CourtListStatus.success:
-                    if (state.courts.isEmpty) {
-                      return EmptyView(
-                        title: AppStrings.emptyCourtsTitle,
-                        subtitle: AppStrings.emptyCourtsSubtitle,
-                        actionLabel: state.filter.hasActiveFilter
-                            ? AppStrings.resetFilter
-                            : null,
-                        onAction: state.filter.hasActiveFilter
-                            ? () {
+          );
+      },
+      child: Scaffold(
+        appBar: AppBar(title: const Text(AppStrings.courtListTitle)),
+        // Tắt resize để bàn phím overlay thay vì đẩy nội dung lên,
+        // tránh overflow vì Column + Expanded bị ép quá nhỏ.
+        resizeToAvoidBottomInset: false,
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: BlocBuilder<CourtListCubit, CourtListState>(
+                buildWhen: (prev, curr) =>
+                    prev.filter.query != curr.filter.query,
+                builder: (context, state) {
+                  return TextField(
+                    controller: _searchController,
+                    textInputAction: TextInputAction.search,
+                    onChanged: context.read<CourtListCubit>().searchChanged,
+                    decoration: InputDecoration(
+                      hintText: AppStrings.searchHint,
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: state.filter.query.isNotEmpty
+                          ? IconButton(
+                              onPressed: () {
                                 _searchController.clear();
-                                context.read<CourtListCubit>().clearFilters();
-                              }
-                            : null,
-                      );
-                    }
-                    return RefreshIndicator(
-                      onRefresh: () =>
-                          context.read<CourtListCubit>().loadCourts(),
-                      child: ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-                        itemCount: state.courts.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 14),
-                        itemBuilder: (context, index) {
-                          final court = state.courts[index];
-                          return CourtCard(
-                            court: court,
-                            onTap: () => context.push('/courts/${court.id}'),
-                            onFavoriteTap: () {
-                              ScaffoldMessenger.of(context)
-                                ..hideCurrentSnackBar()
-                                ..showSnackBar(
-                                  const SnackBar(
-                                    content:
-                                        Text(AppStrings.favoriteComingSoon),
-                                    duration: Duration(seconds: 2),
-                                  ),
-                                );
-                            },
-                          );
-                        },
-                      ),
-                    );
-                }
-              },
+                                // Nút X: xóa và tải ngay, không debounce
+                                context.read<CourtListCubit>().clearSearch();
+                              },
+                              icon: const Icon(Icons.close_rounded),
+                            )
+                          : null,
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+            _CourtTypeFilterBar(),
+            Expanded(child: _CourtListBody(searchController: _searchController)),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+class _CourtListBody extends StatelessWidget {
+  const _CourtListBody({required this.searchController});
+
+  final TextEditingController searchController;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<CourtListCubit, CourtListState>(
+      builder: (context, state) {
+        final isLoading = state.status == CourtListStatus.loading ||
+            state.status == CourtListStatus.initial;
+        final hasCourts = state.courts.isNotEmpty;
+        final hasError = state.status == CourtListStatus.failure;
+
+        // Toàn màn hình loading chỉ khi chưa có dữ liệu
+        if (isLoading && !hasCourts) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        // Toàn màn hình lỗi chỉ khi không có dữ liệu cũ
+        if (hasError && !hasCourts) {
+          return ErrorView(
+            message: state.errorMessage ?? AppStrings.genericError,
+            onRetry: () => context.read<CourtListCubit>().loadCourts(),
+          );
+        }
+
+        // Danh sách rỗng sau khi tải xong
+        if (state.status == CourtListStatus.success && !hasCourts) {
+          return EmptyView(
+            title: AppStrings.emptyCourtsTitle,
+            subtitle: AppStrings.emptyCourtsSubtitle,
+            actionLabel: state.filter.hasActiveFilter
+                ? AppStrings.resetFilter
+                : null,
+            onAction: state.filter.hasActiveFilter
+                ? () {
+                    searchController.clear();
+                    context.read<CourtListCubit>().clearFilters();
+                  }
+                : null,
+          );
+        }
+
+        // Có dữ liệu: hiện danh sách + LinearProgressIndicator mỏng khi reload
+        return Stack(
+          children: [
+            RefreshIndicator(
+              onRefresh: () => context.read<CourtListCubit>().loadCourts(),
+              child: ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                itemCount: state.courts.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 14),
+                itemBuilder: (context, index) {
+                  final court = state.courts[index];
+                  return CourtCard(
+                    court: court,
+                    onTap: () => context.push('/courts/${court.id}'),
+                    onFavoriteTap: () {
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          const SnackBar(
+                            content: Text(AppStrings.favoriteComingSoon),
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                    },
+                  );
+                },
+              ),
+            ),
+            // LinearProgressIndicator mỏng trên đầu danh sách khi tải lại
+            if (isLoading && hasCourts)
+              const Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: LinearProgressIndicator(minHeight: 3),
+              ),
+          ],
+        );
+      },
     );
   }
 }

@@ -93,6 +93,20 @@ class _CourtDetailContent extends StatelessWidget {
     }
   }
 
+  Future<void> _openZalo(BuildContext context) async {
+    final zaloNumber = court.zalo?.trim();
+    if (zaloNumber == null || zaloNumber.isEmpty) return;
+
+    final uri = Uri.parse('https://zalo.me/$zaloNumber');
+    final launched = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!launched && context.mounted) {
+      _showMessage(context, AppStrings.cannotOpenZalo);
+    }
+  }
+
   Future<void> _openGoogleMaps(BuildContext context) async {
     final lat = court.location.latitude;
     final lng = court.location.longitude;
@@ -117,6 +131,8 @@ class _CourtDetailContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final hasZalo = court.zalo != null && court.zalo!.trim().isNotEmpty;
+
     return Column(
       children: [
         Expanded(
@@ -190,6 +206,9 @@ class _CourtDetailContent extends StatelessWidget {
             ),
           ),
         ),
+        // ----------------------------------------------------------------
+        // Thanh nút dưới cùng – 2 hàng để tránh chật trên màn nhỏ 360dp
+        // ----------------------------------------------------------------
         SafeArea(
           top: false,
           child: Container(
@@ -204,39 +223,54 @@ class _CourtDetailContent extends StatelessWidget {
                 ),
               ],
             ),
-            child: Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                OutlinedButton.icon(
-                  onPressed: () => _callOwner(context),
-                  icon: const Icon(Icons.call_outlined),
-                  label: const Text(AppStrings.callOwner),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.secondaryColor,
-                    side: const BorderSide(color: AppTheme.secondaryColor),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
+                // Hàng 1: Chỉ đường (full-width)
+                SizedBox(
+                  width: double.infinity,
                   child: FilledButton.icon(
                     onPressed: () => _openGoogleMaps(context),
                     icon: const Icon(Icons.directions_rounded),
-                    label: const Text(
-                      AppStrings.directionsGoogleMaps,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    label: const Text(AppStrings.directionsGoogleMaps),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppTheme.primaryColor,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                   ),
+                ),
+                const SizedBox(height: 8),
+                // Hàng 2: Gọi điện + Zalo (chia đều, hoặc chỉ Gọi điện)
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _callOwner(context),
+                        icon: const Icon(Icons.call_outlined),
+                        label: const Text(AppStrings.callOwner),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppTheme.secondaryColor,
+                          side: const BorderSide(color: AppTheme.secondaryColor),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                      ),
+                    ),
+                    if (hasZalo) ...[
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => _openZalo(context),
+                          icon: const Icon(Icons.chat_bubble_outline_rounded),
+                          label: const Text(AppStrings.zalo),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF0068FF),
+                            side: const BorderSide(color: Color(0xFF0068FF)),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ],
             ),
@@ -311,20 +345,27 @@ class _InfoRow extends StatelessWidget {
       children: [
         Icon(icon, size: 20, color: AppTheme.secondaryColor),
         const SizedBox(width: 10),
-        Text(
-          label,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        Flexible(
+          child: Text(
+            label,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
-        const Spacer(),
-        Text(
-          value,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: highlightValue
-                ? AppTheme.primaryColor
-                : AppTheme.secondaryColor,
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: highlightValue
+                  ? AppTheme.primaryColor
+                  : AppTheme.secondaryColor,
+            ),
           ),
         ),
       ],

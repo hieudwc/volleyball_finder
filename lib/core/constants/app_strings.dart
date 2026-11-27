@@ -45,6 +45,8 @@ abstract final class AppStrings {
   static const cannotOpenPhone = 'Không thể mở ứng dụng gọi điện';
   static const cannotOpenMaps = 'Không thể mở Google Maps';
   static const favoriteComingSoon = 'Tính năng Yêu thích sẽ có ở bước sau';
+  static const zalo = 'Zalo';
+  static const cannotOpenZalo = 'Không thể mở Zalo';
 
   // Surfaces
   static const surfaceWood = 'Sàn gỗ';

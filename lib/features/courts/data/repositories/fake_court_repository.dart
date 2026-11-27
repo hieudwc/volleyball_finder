@@ -1,3 +1,4 @@
+import 'package:volleyball_finder/core/utils/vietnamese_text.dart';
 import 'package:volleyball_finder/features/courts/domain/entities/court.dart';
 import 'package:volleyball_finder/features/courts/domain/repositories/court_repository.dart';
 
@@ -366,7 +367,8 @@ class FakeCourtRepository implements CourtRepository {
   }) async {
     await Future<void>.delayed(simulatedDelay);
 
-    final normalizedQuery = filter.query.trim().toLowerCase();
+    final normalizedQuery =
+        VietnameseText.normalize(filter.query.trim());
 
     return _sampleCourts.where((court) {
       if (filter.type != null && court.type != filter.type) {
@@ -375,9 +377,9 @@ class FakeCourtRepository implements CourtRepository {
       if (normalizedQuery.isEmpty) {
         return true;
       }
-      return court.name.toLowerCase().contains(normalizedQuery) ||
-          court.address.toLowerCase().contains(normalizedQuery) ||
-          court.district.toLowerCase().contains(normalizedQuery);
+      return VietnameseText.normalize(court.name).contains(normalizedQuery) ||
+          VietnameseText.normalize(court.address).contains(normalizedQuery) ||
+          VietnameseText.normalize(court.district).contains(normalizedQuery);
     }).toList(growable: false);
   }
 

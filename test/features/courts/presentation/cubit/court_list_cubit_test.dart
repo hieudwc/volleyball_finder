@@ -111,38 +111,6 @@ void main() {
     );
 
     blocTest<CourtListCubit, CourtListState>(
-      'searchChanged cập nhật query và gọi lại getCourts',
-      build: () {
-        when(
-          () => mockRepository.getCourts(
-            filter: const CourtFilter(query: 'Cầu Giấy'),
-          ),
-        ).thenAnswer((_) async => [indoorCourt]);
-        return CourtListCubit(courtRepository: mockRepository);
-      },
-      act: (cubit) => cubit.searchChanged('Cầu Giấy'),
-      expect: () => [
-        const CourtListState(filter: CourtFilter(query: 'Cầu Giấy')),
-        const CourtListState(
-          status: CourtListStatus.loading,
-          filter: CourtFilter(query: 'Cầu Giấy'),
-        ),
-        CourtListState(
-          status: CourtListStatus.success,
-          courts: [indoorCourt],
-          filter: const CourtFilter(query: 'Cầu Giấy'),
-        ),
-      ],
-      verify: (_) {
-        verify(
-          () => mockRepository.getCourts(
-            filter: const CourtFilter(query: 'Cầu Giấy'),
-          ),
-        ).called(1);
-      },
-    );
-
-    blocTest<CourtListCubit, CourtListState>(
       'filterByType lọc theo loại sân và cho phép bỏ lọc về tất cả',
       build: () {
         when(
@@ -170,6 +138,101 @@ void main() {
           courts: [beachCourt],
           filter: const CourtFilter(type: CourtType.beach),
         ),
+        CourtListState(
+          status: CourtListStatus.success,
+          courts: [beachCourt],
+          filter: const CourtFilter(),
+        ),
+        CourtListState(
+          status: CourtListStatus.loading,
+          courts: [beachCourt],
+          filter: const CourtFilter(),
+        ),
+        CourtListState(
+          status: CourtListStatus.success,
+          courts: [indoorCourt, beachCourt],
+          filter: const CourtFilter(),
+        ),
+      ],
+    );
+
+    // -------------------------------------------------------------------------
+    // Debounce tests
+    // -------------------------------------------------------------------------
+
+    blocTest<CourtListCubit, CourtListState>(
+      'searchChanged: gõ liên tiếp trong 400ms chỉ gọi getCourts 1 lần với '
+      'từ khóa cuối cùng',
+      build: () {
+        when(
+          () => mockRepository.getCourts(
+            filter: const CourtFilter(query: 'mỹ đình'),
+          ),
+        ).thenAnswer((_) async => [beachCourt]);
+        return CourtListCubit(courtRepository: mockRepository);
+      },
+      act: (cubit) async {
+        // Gõ 3 lần liên tiếp không chờ debounce
+        cubit.searchChanged('mỹ');
+        cubit.searchChanged('mỹ đ');
+        cubit.searchChanged('mỹ đình');
+        // Chờ debounce 400ms kết thúc
+        await Future<void>.delayed(const Duration(milliseconds: 450));
+      },
+      wait: const Duration(milliseconds: 500),
+      expect: () => [
+        // Mỗi lần gõ → emit filter mới
+        const CourtListState(filter: CourtFilter(query: 'mỹ')),
+        const CourtListState(filter: CourtFilter(query: 'mỹ đ')),
+        const CourtListState(filter: CourtFilter(query: 'mỹ đình')),
+        // Chỉ 1 lần loading + success với từ khóa cuối
+        const CourtListState(
+          status: CourtListStatus.loading,
+          filter: CourtFilter(query: 'mỹ đình'),
+        ),
+        CourtListState(
+          status: CourtListStatus.success,
+          courts: [beachCourt],
+          filter: const CourtFilter(query: 'mỹ đình'),
+        ),
+      ],
+      verify: (_) {
+        // getCourts chỉ được gọi đúng 1 lần với từ khóa cuối
+        verify(
+          () => mockRepository.getCourts(
+            filter: const CourtFilter(query: 'mỹ đình'),
+          ),
+        ).called(1);
+        verifyNever(
+          () => mockRepository.getCourts(
+            filter: const CourtFilter(query: 'mỹ'),
+          ),
+        );
+        verifyNever(
+          () => mockRepository.getCourts(
+            filter: const CourtFilter(query: 'mỹ đ'),
+          ),
+        );
+      },
+    );
+
+    blocTest<CourtListCubit, CourtListState>(
+      'clearSearch tải lại ngay (không debounce)',
+      build: () {
+        when(
+          () => mockRepository.getCourts(filter: const CourtFilter()),
+        ).thenAnswer((_) async => [indoorCourt, beachCourt]);
+        return CourtListCubit(courtRepository: mockRepository)
+          ..emit(
+            CourtListState(
+              status: CourtListStatus.success,
+              courts: [beachCourt],
+              filter: const CourtFilter(query: 'mỹ đình'),
+            ),
+          );
+      },
+      act: (cubit) => cubit.clearSearch(),
+      expect: () => [
         CourtListState(
           status: CourtListStatus.success,
           courts: [beachCourt],
