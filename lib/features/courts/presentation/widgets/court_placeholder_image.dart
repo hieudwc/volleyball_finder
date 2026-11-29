@@ -18,20 +18,20 @@ class CourtPlaceholderImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final (Color startColor, Color endColor, IconData icon) = switch (type) {
       CourtType.indoor => (
-          const Color(0xFF1F3A5F),
-          const Color(0xFF2F5585),
-          Icons.sports_volleyball_rounded,
-        ),
+        const Color(0xFF1F3A5F),
+        const Color(0xFF2F5585),
+        Icons.sports_volleyball_rounded,
+      ),
       CourtType.outdoor => (
-          const Color(0xFF2E7D32),
-          const Color(0xFF4CAF50),
-          Icons.wb_sunny_outlined,
-        ),
+        const Color(0xFF2E7D32),
+        const Color(0xFF4CAF50),
+        Icons.wb_sunny_outlined,
+      ),
       CourtType.beach => (
-          const Color(0xFFE67E22),
-          const Color(0xFFF39C12),
-          Icons.beach_access_rounded,
-        ),
+        const Color(0xFFE67E22),
+        const Color(0xFFF39C12),
+        Icons.beach_access_rounded,
+      ),
     };
 
     return ClipRRect(

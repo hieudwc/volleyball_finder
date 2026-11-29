@@ -1,19 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:volleyball_finder/core/constants/app_strings.dart';
+import 'package:volleyball_finder/core/geo/geo_point.dart';
 
-/// Tọa độ địa lý thuần Dart (không phụ thuộc Firebase).
-class GeoPointData extends Equatable {
-  const GeoPointData({
-    required this.latitude,
-    required this.longitude,
-  });
-
-  final double latitude;
-  final double longitude;
-
-  @override
-  List<Object?> get props => [latitude, longitude];
-}
+export 'package:volleyball_finder/core/geo/geo_point.dart';
 
 /// Loại hình sân bóng chuyền.
 enum CourtType {
@@ -22,10 +11,10 @@ enum CourtType {
   beach;
 
   String get label => switch (this) {
-        CourtType.indoor => AppStrings.filterIndoor,
-        CourtType.outdoor => AppStrings.filterOutdoor,
-        CourtType.beach => AppStrings.filterBeach,
-      };
+    CourtType.indoor => AppStrings.filterIndoor,
+    CourtType.outdoor => AppStrings.filterOutdoor,
+    CourtType.beach => AppStrings.filterBeach,
+  };
 }
 
 /// Chất liệu mặt sân.
@@ -36,11 +25,11 @@ enum CourtSurface {
   synthetic;
 
   String get label => switch (this) {
-        CourtSurface.wood => AppStrings.surfaceWood,
-        CourtSurface.concrete => AppStrings.surfaceConcrete,
-        CourtSurface.sand => AppStrings.surfaceSand,
-        CourtSurface.synthetic => AppStrings.surfaceSynthetic,
-      };
+    CourtSurface.wood => AppStrings.surfaceWood,
+    CourtSurface.concrete => AppStrings.surfaceConcrete,
+    CourtSurface.sand => AppStrings.surfaceSand,
+    CourtSurface.synthetic => AppStrings.surfaceSynthetic,
+  };
 }
 
 /// Tiện ích đi kèm tại sân.
@@ -53,21 +42,17 @@ enum CourtAmenity {
   drinks;
 
   String get label => switch (this) {
-        CourtAmenity.lights => AppStrings.amenityLights,
-        CourtAmenity.parking => AppStrings.amenityParking,
-        CourtAmenity.wc => AppStrings.amenityWc,
-        CourtAmenity.locker => AppStrings.amenityLocker,
-        CourtAmenity.shower => AppStrings.amenityShower,
-        CourtAmenity.drinks => AppStrings.amenityDrinks,
-      };
+    CourtAmenity.lights => AppStrings.amenityLights,
+    CourtAmenity.parking => AppStrings.amenityParking,
+    CourtAmenity.wc => AppStrings.amenityWc,
+    CourtAmenity.locker => AppStrings.amenityLocker,
+    CourtAmenity.shower => AppStrings.amenityShower,
+    CourtAmenity.drinks => AppStrings.amenityDrinks,
+  };
 }
 
 /// Trạng thái hoạt động của sân.
-enum CourtStatus {
-  active,
-  pending,
-  closed,
-}
+enum CourtStatus { active, pending, closed }
 
 /// Entity đại diện cho một sân bóng chuyền trong tầng Domain.
 class Court extends Equatable {
@@ -127,40 +112,37 @@ class Court extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        address,
-        city,
-        district,
-        location,
-        geohash,
-        type,
-        surface,
-        courtCount,
-        priceMin,
-        priceMax,
-        openHours,
-        amenities,
-        phone,
-        zalo,
-        photos,
-        googlePlaceId,
-        ratingAvg,
-        ratingCount,
-        status,
-        ownerId,
-        verifiedAt,
-        createdAt,
-        updatedAt,
-      ];
+    id,
+    name,
+    address,
+    city,
+    district,
+    location,
+    geohash,
+    type,
+    surface,
+    courtCount,
+    priceMin,
+    priceMax,
+    openHours,
+    amenities,
+    phone,
+    zalo,
+    photos,
+    googlePlaceId,
+    ratingAvg,
+    ratingCount,
+    status,
+    ownerId,
+    verifiedAt,
+    createdAt,
+    updatedAt,
+  ];
 }
 
 /// Bộ lọc tìm kiếm danh sách sân.
 class CourtFilter extends Equatable {
-  const CourtFilter({
-    this.query = '',
-    this.type,
-  });
+  const CourtFilter({this.query = '', this.type});
 
   final String query;
   final CourtType? type;

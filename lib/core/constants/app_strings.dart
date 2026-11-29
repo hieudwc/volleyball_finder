@@ -25,6 +25,24 @@ abstract final class AppStrings {
   static const emptyCourtsSubtitle =
       'Thử đổi từ khóa tìm kiếm hoặc bỏ bớt bộ lọc nhé.';
   static const resetFilter = 'Xóa bộ lọc';
+  static const filterNearMe = 'Gần tôi';
+
+  // Location
+  static const locationServiceDisabled =
+      'Định vị (GPS) đang tắt. Hãy bật để tìm sân gần bạn.';
+  static const locationPermissionDenied =
+      'Cần quyền vị trí để tìm sân gần bạn.';
+  static const locationPermissionDeniedForever =
+      'Quyền vị trí đang bị tắt. Hãy bật lại trong Cài đặt.';
+  static const locationUnavailable =
+      'Không lấy được vị trí hiện tại. Vui lòng thử lại.';
+  static const openSettings = 'Cài đặt';
+
+  // Map
+  static const myLocation = 'Vị trí của tôi';
+  static const viewDetail = 'Xem chi tiết';
+  static const directions = 'Chỉ đường';
+  static const distanceFromYou = 'cách bạn';
 
   // Court detail
   static const courtDetailTitle = 'Chi tiết sân';

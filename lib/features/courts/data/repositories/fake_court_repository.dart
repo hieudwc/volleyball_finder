@@ -367,20 +367,27 @@ class FakeCourtRepository implements CourtRepository {
   }) async {
     await Future<void>.delayed(simulatedDelay);
 
-    final normalizedQuery =
-        VietnameseText.normalize(filter.query.trim());
+    final normalizedQuery = VietnameseText.normalize(filter.query.trim());
 
-    return _sampleCourts.where((court) {
-      if (filter.type != null && court.type != filter.type) {
-        return false;
-      }
-      if (normalizedQuery.isEmpty) {
-        return true;
-      }
-      return VietnameseText.normalize(court.name).contains(normalizedQuery) ||
-          VietnameseText.normalize(court.address).contains(normalizedQuery) ||
-          VietnameseText.normalize(court.district).contains(normalizedQuery);
-    }).toList(growable: false);
+    return _sampleCourts
+        .where((court) {
+          if (filter.type != null && court.type != filter.type) {
+            return false;
+          }
+          if (normalizedQuery.isEmpty) {
+            return true;
+          }
+          return VietnameseText.normalize(
+                court.name,
+              ).contains(normalizedQuery) ||
+              VietnameseText.normalize(
+                court.address,
+              ).contains(normalizedQuery) ||
+              VietnameseText.normalize(
+                court.district,
+              ).contains(normalizedQuery);
+        })
+        .toList(growable: false);
   }
 
   @override

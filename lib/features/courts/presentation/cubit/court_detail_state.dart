@@ -23,8 +23,9 @@ class CourtDetailState extends Equatable {
     return CourtDetailState(
       status: status ?? this.status,
       court: court ?? this.court,
-      errorMessage:
-          clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
+      errorMessage: clearErrorMessage
+          ? null
+          : (errorMessage ?? this.errorMessage),
     );
   }
 

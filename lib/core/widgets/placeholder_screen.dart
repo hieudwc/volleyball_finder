@@ -3,11 +3,7 @@ import 'package:volleyball_finder/core/constants/app_strings.dart';
 
 /// Màn hình tạm cho các tab chưa triển khai ở giai đoạn hiện tại.
 class PlaceholderScreen extends StatelessWidget {
-  const PlaceholderScreen({
-    super.key,
-    required this.title,
-    required this.icon,
-  });
+  const PlaceholderScreen({super.key, required this.title, required this.icon});
 
   final String title;
   final IconData icon;
@@ -29,11 +25,7 @@ class PlaceholderScreen extends StatelessWidget {
                   color: theme.colorScheme.primary.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  icon,
-                  size: 48,
-                  color: theme.colorScheme.primary,
-                ),
+                child: Icon(icon, size: 48, color: theme.colorScheme.primary),
               ),
               const SizedBox(height: 16),
               Text(

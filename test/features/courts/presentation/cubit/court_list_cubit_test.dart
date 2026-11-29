@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:volleyball_finder/core/constants/app_strings.dart';
+import 'package:volleyball_finder/core/services/location_service.dart';
 import 'package:volleyball_finder/features/courts/domain/entities/court.dart';
 import 'package:volleyball_finder/features/courts/domain/repositories/court_repository.dart';
 import 'package:volleyball_finder/features/courts/presentation/cubit/court_list_cubit.dart';
@@ -9,8 +10,11 @@ import 'package:volleyball_finder/features/courts/presentation/cubit/court_list_
 
 class MockCourtRepository extends Mock implements CourtRepository {}
 
+class MockLocationService extends Mock implements LocationService {}
+
 void main() {
   late MockCourtRepository mockRepository;
+  late MockLocationService mockLocationService;
 
   final baseDate = DateTime(2026, 1, 1);
   final indoorCourt = Court(
@@ -61,11 +65,15 @@ void main() {
 
   setUp(() {
     mockRepository = MockCourtRepository();
+    mockLocationService = MockLocationService();
   });
 
   group('CourtListCubit', () {
     test('trạng thái khởi tạo là initial với danh sách rỗng', () {
-      final cubit = CourtListCubit(courtRepository: mockRepository);
+      final cubit = CourtListCubit(
+        courtRepository: mockRepository,
+        locationService: mockLocationService,
+      );
       expect(cubit.state, const CourtListState());
       cubit.close();
     });
@@ -76,7 +84,10 @@ void main() {
         when(
           () => mockRepository.getCourts(filter: any(named: 'filter')),
         ).thenAnswer((_) async => [indoorCourt, beachCourt]);
-        return CourtListCubit(courtRepository: mockRepository);
+        return CourtListCubit(
+          courtRepository: mockRepository,
+          locationService: mockLocationService,
+        );
       },
       act: (cubit) => cubit.loadCourts(),
       expect: () => [
@@ -87,8 +98,9 @@ void main() {
         ),
       ],
       verify: (_) {
-        verify(() => mockRepository.getCourts(filter: const CourtFilter()))
-            .called(1);
+        verify(
+          () => mockRepository.getCourts(filter: const CourtFilter()),
+        ).called(1);
       },
     );
 
@@ -98,7 +110,10 @@ void main() {
         when(
           () => mockRepository.getCourts(filter: any(named: 'filter')),
         ).thenThrow(Exception('network error'));
-        return CourtListCubit(courtRepository: mockRepository);
+        return CourtListCubit(
+          courtRepository: mockRepository,
+          locationService: mockLocationService,
+        );
       },
       act: (cubit) => cubit.loadCourts(),
       expect: () => const [
@@ -121,7 +136,10 @@ void main() {
         when(
           () => mockRepository.getCourts(filter: const CourtFilter()),
         ).thenAnswer((_) async => [indoorCourt, beachCourt]);
-        return CourtListCubit(courtRepository: mockRepository);
+        return CourtListCubit(
+          courtRepository: mockRepository,
+          locationService: mockLocationService,
+        );
       },
       act: (cubit) async {
         await cubit.filterByType(CourtType.beach);
@@ -169,7 +187,10 @@ void main() {
             filter: const CourtFilter(query: 'mỹ đình'),
           ),
         ).thenAnswer((_) async => [beachCourt]);
-        return CourtListCubit(courtRepository: mockRepository);
+        return CourtListCubit(
+          courtRepository: mockRepository,
+          locationService: mockLocationService,
+        );
       },
       act: (cubit) async {
         // Gõ 3 lần liên tiếp không chờ debounce
@@ -204,9 +225,8 @@ void main() {
           ),
         ).called(1);
         verifyNever(
-          () => mockRepository.getCourts(
-            filter: const CourtFilter(query: 'mỹ'),
-          ),
+          () =>
+              mockRepository.getCourts(filter: const CourtFilter(query: 'mỹ')),
         );
         verifyNever(
           () => mockRepository.getCourts(
@@ -222,14 +242,16 @@ void main() {
         when(
           () => mockRepository.getCourts(filter: const CourtFilter()),
         ).thenAnswer((_) async => [indoorCourt, beachCourt]);
-        return CourtListCubit(courtRepository: mockRepository)
-          ..emit(
-            CourtListState(
-              status: CourtListStatus.success,
-              courts: [beachCourt],
-              filter: const CourtFilter(query: 'mỹ đình'),
-            ),
-          );
+        return CourtListCubit(
+          courtRepository: mockRepository,
+          locationService: mockLocationService,
+        )..emit(
+          CourtListState(
+            status: CourtListStatus.success,
+            courts: [beachCourt],
+            filter: const CourtFilter(query: 'mỹ đình'),
+          ),
+        );
       },
       act: (cubit) => cubit.clearSearch(),
       expect: () => [
@@ -249,6 +271,109 @@ void main() {
           filter: const CourtFilter(),
         ),
       ],
+    );
+  });
+
+  group('CourtListCubit - Gần tôi', () {
+    // Đứng ngay cạnh sân cát Mỹ Đình, xa Cầu Giấy hơn.
+    const userNearBeach = GeoPointData(latitude: 21.0200, longitude: 105.7640);
+
+    CourtListCubit buildCubit() => CourtListCubit(
+      courtRepository: mockRepository,
+      locationService: mockLocationService,
+    );
+
+    CourtListState loadedState() => CourtListState(
+      status: CourtListStatus.success,
+      courts: [indoorCourt, beachCourt],
+    );
+
+    blocTest<CourtListCubit, CourtListState>(
+      'bật Gần tôi: lấy vị trí rồi sắp xếp sân gần nhất lên đầu',
+      build: () {
+        when(
+          () => mockLocationService.getCurrentLocation(),
+        ).thenAnswer((_) async => userNearBeach);
+        return buildCubit();
+      },
+      seed: loadedState,
+      act: (cubit) => cubit.toggleNearMe(),
+      expect: () => [
+        loadedState().copyWith(isLocating: true),
+        loadedState().copyWith(
+          userLocation: userNearBeach,
+          sortByDistance: true,
+          isLocating: false,
+        ),
+      ],
+      verify: (cubit) {
+        expect(cubit.state.visibleCourts, [beachCourt, indoorCourt]);
+        // Thứ tự gốc từ repository không bị thay đổi.
+        expect(cubit.state.courts, [indoorCourt, beachCourt]);
+        expect(cubit.state.distanceTo(beachCourt), lessThan(100));
+      },
+    );
+
+    blocTest<CourtListCubit, CourtListState>(
+      'bật Gần tôi khi bị từ chối quyền: báo lỗi và không sắp xếp',
+      build: () {
+        when(
+          () => mockLocationService.getCurrentLocation(),
+        ).thenThrow(const LocationException(LocationFailure.permissionDenied));
+        return buildCubit();
+      },
+      seed: loadedState,
+      act: (cubit) => cubit.toggleNearMe(),
+      expect: () => [
+        loadedState().copyWith(isLocating: true),
+        loadedState().copyWith(
+          isLocating: false,
+          locationFailure: LocationFailure.permissionDenied,
+        ),
+      ],
+      verify: (cubit) {
+        expect(cubit.state.sortByDistance, isFalse);
+        expect(cubit.state.visibleCourts, [indoorCourt, beachCourt]);
+      },
+    );
+
+    blocTest<CourtListCubit, CourtListState>(
+      'bấm lần 2 thì tắt Gần tôi, không lấy lại vị trí',
+      build: buildCubit,
+      seed: () => loadedState().copyWith(
+        userLocation: userNearBeach,
+        sortByDistance: true,
+      ),
+      act: (cubit) => cubit.toggleNearMe(),
+      expect: () => [
+        loadedState().copyWith(
+          userLocation: userNearBeach,
+          sortByDistance: false,
+        ),
+      ],
+      verify: (_) {
+        verifyNever(() => mockLocationService.getCurrentLocation());
+      },
+    );
+
+    blocTest<CourtListCubit, CourtListState>(
+      'initialize: lỗi định vị khi mở màn hình được bỏ qua, vẫn tải sân',
+      build: () {
+        when(
+          () => mockRepository.getCourts(filter: any(named: 'filter')),
+        ).thenAnswer((_) async => [indoorCourt, beachCourt]);
+        when(() => mockLocationService.getCurrentLocation()).thenThrow(
+          const LocationException(LocationFailure.permissionDeniedForever),
+        );
+        return buildCubit();
+      },
+      act: (cubit) => cubit.initialize(),
+      verify: (cubit) {
+        expect(cubit.state.status, CourtListStatus.success);
+        expect(cubit.state.courts, [indoorCourt, beachCourt]);
+        expect(cubit.state.locationFailure, isNull);
+        expect(cubit.state.userLocation, isNull);
+      },
     );
   });
 }

@@ -6,8 +6,8 @@ import 'package:volleyball_finder/features/courts/presentation/cubit/court_detai
 /// Quản lý trạng thái tải thông tin chi tiết một sân bóng chuyền.
 class CourtDetailCubit extends Cubit<CourtDetailState> {
   CourtDetailCubit({required CourtRepository courtRepository})
-      : _courtRepository = courtRepository,
-        super(const CourtDetailState());
+    : _courtRepository = courtRepository,
+      super(const CourtDetailState());
 
   final CourtRepository _courtRepository;
 

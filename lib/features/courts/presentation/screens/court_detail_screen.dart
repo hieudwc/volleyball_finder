@@ -16,19 +16,16 @@ import 'package:volleyball_finder/features/courts/presentation/widgets/court_pla
 
 /// Màn hình chi tiết thông tin một sân bóng chuyền.
 class CourtDetailScreen extends StatelessWidget {
-  const CourtDetailScreen({
-    super.key,
-    required this.courtId,
-  });
+  const CourtDetailScreen({super.key, required this.courtId});
 
   final String courtId;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => CourtDetailCubit(
-        courtRepository: getIt<CourtRepository>(),
-      )..loadCourt(courtId),
+      create: (_) =>
+          CourtDetailCubit(courtRepository: getIt<CourtRepository>())
+            ..loadCourt(courtId),
       child: _CourtDetailView(courtId: courtId),
     );
   }
@@ -42,9 +39,7 @@ class _CourtDetailView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(AppStrings.courtDetailTitle),
-      ),
+      appBar: AppBar(title: const Text(AppStrings.courtDetailTitle)),
       body: BlocBuilder<CourtDetailCubit, CourtDetailState>(
         builder: (context, state) {
           switch (state.status) {
@@ -98,10 +93,7 @@ class _CourtDetailContent extends StatelessWidget {
     if (zaloNumber == null || zaloNumber.isEmpty) return;
 
     final uri = Uri.parse('https://zalo.me/$zaloNumber');
-    final launched = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    );
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched && context.mounted) {
       _showMessage(context, AppStrings.cannotOpenZalo);
     }
@@ -113,10 +105,7 @@ class _CourtDetailContent extends StatelessWidget {
     final uri = Uri.parse(
       'https://www.google.com/maps/search/?api=1&query=$lat,$lng',
     );
-    final launched = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    );
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched && context.mounted) {
       _showMessage(context, AppStrings.cannotOpenMaps);
     }
@@ -154,8 +143,9 @@ class _CourtDetailContent extends StatelessWidget {
                         children: [
                           CourtTag(
                             label: court.type.label,
-                            backgroundColor:
-                                AppTheme.primaryColor.withValues(alpha: 0.14),
+                            backgroundColor: AppTheme.primaryColor.withValues(
+                              alpha: 0.14,
+                            ),
                             foregroundColor: AppTheme.primaryColor,
                           ),
                           RatingStars(
@@ -250,7 +240,9 @@ class _CourtDetailContent extends StatelessWidget {
                         label: const Text(AppStrings.callOwner),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppTheme.secondaryColor,
-                          side: const BorderSide(color: AppTheme.secondaryColor),
+                          side: const BorderSide(
+                            color: AppTheme.secondaryColor,
+                          ),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
                       ),
@@ -450,13 +442,13 @@ class _AmenitiesCard extends StatelessWidget {
   final List<CourtAmenity> amenities;
 
   IconData _iconForAmenity(CourtAmenity amenity) => switch (amenity) {
-        CourtAmenity.lights => Icons.lightbulb_outline_rounded,
-        CourtAmenity.parking => Icons.local_parking_rounded,
-        CourtAmenity.wc => Icons.wc_rounded,
-        CourtAmenity.locker => Icons.lock_outline_rounded,
-        CourtAmenity.shower => Icons.shower_outlined,
-        CourtAmenity.drinks => Icons.local_drink_outlined,
-      };
+    CourtAmenity.lights => Icons.lightbulb_outline_rounded,
+    CourtAmenity.parking => Icons.local_parking_rounded,
+    CourtAmenity.wc => Icons.wc_rounded,
+    CourtAmenity.locker => Icons.lock_outline_rounded,
+    CourtAmenity.shower => Icons.shower_outlined,
+    CourtAmenity.drinks => Icons.local_drink_outlined,
+  };
 
   @override
   Widget build(BuildContext context) {

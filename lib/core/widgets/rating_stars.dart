@@ -48,10 +48,11 @@ class RatingStars extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           ratingAvg.toStringAsFixed(1),
-          style: (compact
-                  ? theme.textTheme.bodyMedium
-                  : theme.textTheme.titleSmall)
-              ?.copyWith(fontWeight: FontWeight.w700),
+          style:
+              (compact
+                      ? theme.textTheme.bodyMedium
+                      : theme.textTheme.titleSmall)
+                  ?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(width: 4),
         Text(

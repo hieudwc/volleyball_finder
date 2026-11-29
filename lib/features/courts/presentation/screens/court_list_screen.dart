@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:volleyball_finder/app/di.dart';
 import 'package:volleyball_finder/core/constants/app_strings.dart';
+import 'package:volleyball_finder/core/services/location_service.dart';
+import 'package:volleyball_finder/core/utils/distance_utils.dart';
+import 'package:volleyball_finder/core/widgets/location_failure_snackbar.dart';
 import 'package:volleyball_finder/core/widgets/empty_view.dart';
 import 'package:volleyball_finder/core/widgets/error_view.dart';
 import 'package:volleyball_finder/features/courts/domain/entities/court.dart';
@@ -20,7 +23,8 @@ class CourtListScreen extends StatelessWidget {
     return BlocProvider(
       create: (_) => CourtListCubit(
         courtRepository: getIt<CourtRepository>(),
-      )..loadCourts(),
+        locationService: getIt<LocationService>(),
+      )..initialize(),
       child: const _CourtListView(),
     );
   }
@@ -44,23 +48,38 @@ class _CourtListViewState extends State<_CourtListView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<CourtListCubit, CourtListState>(
-      // Chỉ hiện SnackBar lỗi khi đã có dữ liệu cũ (tránh trùng với ErrorView)
-      listenWhen: (prev, curr) =>
-          curr.status == CourtListStatus.failure && curr.courts.isNotEmpty,
-      listener: (context, state) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(state.errorMessage ?? AppStrings.genericError),
-              action: SnackBarAction(
-                label: AppStrings.retry,
-                onPressed: () => context.read<CourtListCubit>().loadCourts(),
-              ),
-            ),
-          );
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<CourtListCubit, CourtListState>(
+          // Chỉ hiện SnackBar lỗi khi đã có dữ liệu cũ (tránh trùng với
+          // ErrorView), và chỉ một lần khi vừa chuyển sang lỗi.
+          listenWhen: (prev, curr) =>
+              prev.status != curr.status &&
+              curr.status == CourtListStatus.failure &&
+              curr.courts.isNotEmpty,
+          listener: (context, state) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(state.errorMessage ?? AppStrings.genericError),
+                  action: SnackBarAction(
+                    label: AppStrings.retry,
+                    onPressed: () =>
+                        context.read<CourtListCubit>().loadCourts(),
+                  ),
+                ),
+              );
+          },
+        ),
+        BlocListener<CourtListCubit, CourtListState>(
+          listenWhen: (prev, curr) =>
+              prev.locationFailure != curr.locationFailure &&
+              curr.locationFailure != null,
+          listener: (context, state) =>
+              showLocationFailureSnackBar(context, state.locationFailure!),
+        ),
+      ],
       child: Scaffold(
         appBar: AppBar(title: const Text(AppStrings.courtListTitle)),
         // Tắt resize để bàn phím overlay thay vì đẩy nội dung lên,
@@ -97,7 +116,9 @@ class _CourtListViewState extends State<_CourtListView> {
               ),
             ),
             _CourtTypeFilterBar(),
-            Expanded(child: _CourtListBody(searchController: _searchController)),
+            Expanded(
+              child: _CourtListBody(searchController: _searchController),
+            ),
           ],
         ),
       ),
@@ -114,7 +135,8 @@ class _CourtListBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<CourtListCubit, CourtListState>(
       builder: (context, state) {
-        final isLoading = state.status == CourtListStatus.loading ||
+        final isLoading =
+            state.status == CourtListStatus.loading ||
             state.status == CourtListStatus.initial;
         final hasCourts = state.courts.isNotEmpty;
         final hasError = state.status == CourtListStatus.failure;
@@ -150,18 +172,23 @@ class _CourtListBody extends StatelessWidget {
         }
 
         // Có dữ liệu: hiện danh sách + LinearProgressIndicator mỏng khi reload
+        final courts = state.visibleCourts;
         return Stack(
           children: [
             RefreshIndicator(
               onRefresh: () => context.read<CourtListCubit>().loadCourts(),
               child: ListView.separated(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-                itemCount: state.courts.length,
+                itemCount: courts.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 14),
                 itemBuilder: (context, index) {
-                  final court = state.courts[index];
+                  final court = courts[index];
+                  final distance = state.distanceTo(court);
                   return CourtCard(
                     court: court,
+                    distanceText: distance == null
+                        ? null
+                        : DistanceUtils.format(distance),
                     onTap: () => context.push('/courts/${court.id}'),
                     onFavoriteTap: () {
                       ScaffoldMessenger.of(context)
@@ -196,8 +223,12 @@ class _CourtTypeFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<CourtListCubit, CourtListState>(
-      buildWhen: (prev, curr) => prev.filter.type != curr.filter.type,
+      buildWhen: (prev, curr) =>
+          prev.filter.type != curr.filter.type ||
+          prev.sortByDistance != curr.sortByDistance ||
+          prev.isLocating != curr.isLocating,
       builder: (context, state) {
+        final cubit = context.read<CourtListCubit>();
         final selectedType = state.filter.type;
         final items = <(CourtType?, String)>[
           (null, AppStrings.filterAll),
@@ -208,21 +239,38 @@ class _CourtTypeFilterBar extends StatelessWidget {
 
         return SizedBox(
           height: 48,
-          child: ListView.separated(
+          child: ListView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 8),
-            itemBuilder: (context, index) {
-              final (type, label) = items[index];
-              final isSelected = selectedType == type;
-              return FilterChip(
-                label: Text(label),
-                selected: isSelected,
-                onSelected: (_) =>
-                    context.read<CourtListCubit>().filterByType(type),
-              );
-            },
+            children: [
+              FilterChip(
+                avatar: state.isLocating
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Icon(
+                        Icons.near_me_rounded,
+                        size: 18,
+                        color: state.sortByDistance
+                            ? Theme.of(context).colorScheme.primary
+                            : null,
+                      ),
+                showCheckmark: false,
+                label: const Text(AppStrings.filterNearMe),
+                selected: state.sortByDistance,
+                onSelected: (_) => cubit.toggleNearMe(),
+              ),
+              for (final (type, label) in items) ...[
+                const SizedBox(width: 8),
+                FilterChip(
+                  label: Text(label),
+                  selected: selectedType == type,
+                  onSelected: (_) => cubit.filterByType(type),
+                ),
+              ],
+            ],
           ),
         );
       },

@@ -14,11 +14,15 @@ class CourtCard extends StatelessWidget {
     required this.court,
     required this.onTap,
     this.onFavoriteTap,
+    this.distanceText,
   });
 
   final Court court;
   final VoidCallback onTap;
   final VoidCallback? onFavoriteTap;
+
+  /// Khoảng cách đã định dạng (vd. `1,2 km`), `null` nếu chưa có vị trí.
+  final String? distanceText;
 
   @override
   Widget build(BuildContext context) {
@@ -134,6 +138,22 @@ class CourtCard extends StatelessWidget {
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
+                      if (distanceText != null) ...[
+                        const Spacer(),
+                        const Icon(
+                          Icons.near_me_rounded,
+                          size: 16,
+                          color: AppTheme.secondaryColor,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          distanceText!,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.secondaryColor,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                   if (displayedAmenities.isNotEmpty) ...[

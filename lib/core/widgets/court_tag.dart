@@ -18,7 +18,8 @@ class CourtTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final bg = backgroundColor ??
+    final bg =
+        backgroundColor ??
         theme.colorScheme.secondaryContainer.withValues(alpha: 0.6);
     final fg = foregroundColor ?? theme.colorScheme.secondary;
 

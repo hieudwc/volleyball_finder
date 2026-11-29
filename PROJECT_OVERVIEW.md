@@ -64,7 +64,7 @@
 | Điều hướng | `go_router` (có `StatefulShellRoute` cho bottom navigation) |
 | Model / JSON | `json_serializable` (hoặc `freezed`) |
 | Backend (MVP) | **Firebase**: Auth, Cloud Firestore, Storage, Cloud Messaging, Cloud Functions |
-| Bản đồ | `google_maps_flutter` (hoặc `flutter_map` + OpenStreetMap nếu muốn miễn phí) |
+| Bản đồ | **`flutter_map` + `latlong2`** (đã chọn; không cần API key). Tile cấu hình trong `lib/core/config/map_tile_config.dart`: có `--dart-define=MAPTILER_KEY=...` thì dùng MapTiler Streets (gói free, phi thương mại) với dự phòng `tile.openstreetmap.org`; không có key thì dùng thẳng OSM (một số mạng/DNS ở VN không phân giải được tên miền này). Key **không commit** vào git. CARTO basemap nay cũng yêu cầu key nên không dùng |
 | Vị trí | `geolocator` |
 | Tìm theo bán kính | `geoflutterfire_plus` (geohash) |
 | Mở Maps / gọi điện / Zalo | `url_launcher` |
@@ -359,4 +359,6 @@ Bản mẫu giao diện HTML được dựng bằng Open Design (chỉ dùng là
 
 - Dự án Flutter đã tạo: `volleyball_finder`, organization `com.volleyballfinder`, Android ngôn ngữ Kotlin, nền tảng Android, iOS, Web.
 - Môi trường: Flutter 3.32.5 (stable), Android SDK 36, Android Studio. Phát triển trên Windows nên chỉ build/chạy được Android và Web; iOS cần máy Mac.
-- Chưa có: thư viện, cấu trúc thư mục, Firebase project.
+- Đã xong Bước 1–3: khung app (theme, go_router, get_it), tính năng courts với `FakeCourtRepository` (danh sách, tìm kiếm không dấu có debounce, lọc loại sân, chi tiết sân, Gọi/Zalo/Chỉ đường), vị trí (`LocationService` + `geolocator`), khoảng cách trên card, chip "Gần tôi", màn Bản đồ (`CourtMapCubit`, ghim sân, nút vị trí, bottom sheet xem nhanh).
+- `GeoPointData` nằm ở `lib/core/geo/geo_point.dart` (được export lại từ `court.dart`).
+- Chưa có: Firebase project (Bước 4 trở đi).

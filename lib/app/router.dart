@@ -4,6 +4,7 @@ import 'package:volleyball_finder/core/constants/app_strings.dart';
 import 'package:volleyball_finder/core/widgets/placeholder_screen.dart';
 import 'package:volleyball_finder/features/courts/presentation/screens/court_detail_screen.dart';
 import 'package:volleyball_finder/features/courts/presentation/screens/court_list_screen.dart';
+import 'package:volleyball_finder/features/courts/presentation/screens/court_map_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -29,10 +30,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/map',
-              builder: (context, state) => const PlaceholderScreen(
-                title: AppStrings.tabMap,
-                icon: Icons.map_outlined,
-              ),
+              builder: (context, state) => const CourtMapScreen(),
             ),
           ],
         ),

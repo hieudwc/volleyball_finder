@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Tải bản đồ OpenStreetMap (bản release cần khai báo rõ). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Lấy vị trí để tính khoảng cách và lọc "Gần tôi". -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application
         android:label="volleyball_finder"
         android:name="${applicationName}"
