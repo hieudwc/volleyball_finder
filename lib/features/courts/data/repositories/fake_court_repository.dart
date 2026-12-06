@@ -382,4 +382,11 @@ class FakeCourtRepository implements CourtRepository {
     }
     return null;
   }
+
+  @override
+  Future<List<Court>> getCourtsByIds(List<String> ids) async {
+    await Future<void>.delayed(simulatedDelay);
+    final byId = {for (final c in _sampleCourts) c.id: c};
+    return [for (final id in ids) ?byId[id]];
+  }
 }

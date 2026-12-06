@@ -7,4 +7,8 @@ abstract interface class CourtRepository {
 
   /// Lấy thông tin chi tiết một sân theo [id]. Trả về `null` nếu không tồn tại.
   Future<Court?> getCourtById(String id);
+
+  /// Lấy nhiều sân theo [ids], giữ đúng thứ tự của [ids]; id không tồn tại
+  /// thì bỏ qua.
+  Future<List<Court>> getCourtsByIds(List<String> ids);
 }

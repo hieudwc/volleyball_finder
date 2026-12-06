@@ -17,9 +17,6 @@ abstract final class AppStrings {
   static const matchesComingSoonTitle = 'Tìm kèo sắp ra mắt';
   static const matchesComingSoonDetail =
       'Đăng kèo khi thiếu người và tham gia các trận bóng chuyền gần bạn.';
-  static const favoritesComingSoonTitle = 'Yêu thích sắp ra mắt';
-  static const favoritesComingSoonDetail =
-      'Bạn sẽ lưu được các sân hay đến để mở lại nhanh hơn.';
   static const profileComingSoonTitle = 'Đăng nhập sắp ra mắt';
   static const profileComingSoonDetail =
       'Đăng nhập bằng Google hoặc số điện thoại để đánh giá sân và lưu sân yêu thích.';
@@ -77,7 +74,6 @@ abstract final class AppStrings {
   static const contactUnavailable = 'Chưa có số điện thoại liên hệ';
   static const cannotOpenPhone = 'Không thể mở ứng dụng gọi điện';
   static const cannotOpenMaps = 'Không thể mở Google Maps';
-  static const favoriteComingSoon = 'Tính năng Yêu thích sẽ có ở bước sau';
   static const zalo = 'Zalo';
   static const cannotOpenZalo = 'Không thể mở Zalo';
   static const courtInfoTitle = 'Thông tin sân';
@@ -198,4 +194,21 @@ abstract final class AppStrings {
   static const dayFri = 'Thứ 6';
   static const daySat = 'Thứ 7';
   static const daySun = 'Chủ nhật';
+
+  // Favorites
+  static const addFavorite = 'Lưu vào Yêu thích';
+  static const removeFavorite = 'Bỏ khỏi Yêu thích';
+  static const addedToFavorites = 'Đã lưu vào Yêu thích';
+  static const removedFromFavorites = 'Đã bỏ khỏi Yêu thích';
+  static const favoriteError = 'Không cập nhật được Yêu thích. Thử lại sau.';
+  static const favoritesLoadError = 'Không tải được danh sách yêu thích.';
+  static const undo = 'Hoàn tác';
+  static const favoritesEmptyTitle = 'Chưa có sân yêu thích';
+  static const favoritesEmptyDetail =
+      'Bấm biểu tượng trái tim ở sân bạn hay đến để lưu lại ở đây.';
+  static const favoritesSignInTitle = 'Đăng nhập để lưu sân';
+  static const favoritesSignInDetail =
+      'Lưu các sân hay đến và xem lại trên mọi thiết bị.';
+  static const browseCourts = 'Xem danh sách sân';
+  static const savedCourtsSummary = 'sân đã lưu · mới lưu trước';
 }

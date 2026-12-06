@@ -17,6 +17,7 @@ import 'package:volleyball_finder/core/widgets/pressable.dart';
 import 'package:volleyball_finder/features/auth/domain/auth_user.dart';
 import 'package:volleyball_finder/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:volleyball_finder/features/auth/presentation/cubit/auth_state.dart';
+import 'package:volleyball_finder/features/favorites/presentation/cubit/favorites_cubit.dart';
 import 'package:volleyball_finder/features/profile/domain/user_profile.dart';
 import 'package:volleyball_finder/features/profile/presentation/widgets/profile_avatar.dart';
 
@@ -192,16 +193,19 @@ class _SignedInView extends StatelessWidget {
                       ),
               ),
               const SizedBox(height: 24),
-              const InsetGroup(
+              InsetGroup(
                 header: AppStrings.activityTitle,
                 dividerInset: 57,
                 children: [
                   ListRowTile(
                     icon: AppIcons.heart,
                     title: AppStrings.myFavorites,
-                    value: AppStrings.comingSoonShort,
+                    value:
+                        '${context.select<FavoritesCubit, int>((c) => c.state.ids.length)}',
+                    showChevron: true,
+                    onTap: () => context.go('/favorites'),
                   ),
-                  ListRowTile(
+                  const ListRowTile(
                     icon: AppIcons.star,
                     title: AppStrings.myReviews,
                     value: AppStrings.comingSoonShort,

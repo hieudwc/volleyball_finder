@@ -52,6 +52,28 @@ class FirestoreCourtRepository implements CourtRepository {
     return _tryParse(doc);
   }
 
+  @override
+  Future<List<Court>> getCourtsByIds(List<String> ids) async {
+    if (ids.isEmpty) return const [];
+    // Truy vấn `whereIn` nhận tối đa 30 giá trị mỗi lần.
+    const chunk = 30;
+    final byId = <String, Court>{};
+    for (var i = 0; i < ids.length; i += chunk) {
+      final part = ids.sublist(
+        i,
+        i + chunk > ids.length ? ids.length : i + chunk,
+      );
+      final snap = await _courts
+          .where(FieldPath.documentId, whereIn: part)
+          .get();
+      for (final doc in snap.docs) {
+        final court = _tryParse(doc);
+        if (court != null) byId[court.id] = court;
+      }
+    }
+    return [for (final id in ids) ?byId[id]];
+  }
+
   /// Bỏ qua document sai cấu trúc thay vì làm hỏng cả danh sách.
   Court? _tryParse(DocumentSnapshot<Map<String, dynamic>> doc) {
     try {

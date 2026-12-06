@@ -68,8 +68,10 @@ class DefaultFirebaseOptions {
     messagingSenderId: '75979630491',
     projectId: 'volleyball-finder',
     storageBucket: 'volleyball-finder.firebasestorage.app',
-    androidClientId: '75979630491-463bikbdl0v35a2h5tnug2pgd0lnk0g1.apps.googleusercontent.com',
-    iosClientId: '75979630491-hhg53q6nna6bo9hll0buh1kohe8771f7.apps.googleusercontent.com',
+    androidClientId:
+        '75979630491-463bikbdl0v35a2h5tnug2pgd0lnk0g1.apps.googleusercontent.com',
+    iosClientId:
+        '75979630491-hhg53q6nna6bo9hll0buh1kohe8771f7.apps.googleusercontent.com',
     iosBundleId: 'com.volleyballfinder.volleyballFinder',
   );
 }

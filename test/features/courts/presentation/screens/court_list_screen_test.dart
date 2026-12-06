@@ -10,6 +10,8 @@ import 'package:volleyball_finder/features/courts/domain/entities/court.dart';
 import 'package:volleyball_finder/features/courts/domain/repositories/court_repository.dart';
 import 'package:volleyball_finder/features/courts/presentation/screens/court_list_screen.dart';
 
+import '../../../../helpers/favorites_provider.dart';
+
 class MockLocationService extends Mock implements LocationService {}
 
 void main() {
@@ -37,7 +39,9 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.light, home: const CourtListScreen()),
+      withFavorites(
+        MaterialApp(theme: AppTheme.light, home: const CourtListScreen()),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -55,7 +59,9 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.light, home: const CourtListScreen()),
+      withFavorites(
+        MaterialApp(theme: AppTheme.light, home: const CourtListScreen()),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -81,7 +87,9 @@ void main() {
     getIt.registerSingleton<CourtRepository>(_FailingRepository());
 
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.light, home: const CourtListScreen()),
+      withFavorites(
+        MaterialApp(theme: AppTheme.light, home: const CourtListScreen()),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -98,4 +106,7 @@ class _FailingRepository implements CourtRepository {
 
   @override
   Future<Court?> getCourtById(String id) async => null;
+
+  @override
+  Future<List<Court>> getCourtsByIds(List<String> ids) async => const [];
 }

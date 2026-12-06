@@ -8,6 +8,7 @@ import 'package:volleyball_finder/core/utils/currency_formatter.dart';
 import 'package:volleyball_finder/core/widgets/display.dart';
 import 'package:volleyball_finder/core/widgets/pressable.dart';
 import 'package:volleyball_finder/features/courts/domain/entities/court.dart';
+import 'package:volleyball_finder/features/favorites/presentation/widgets/favorite_button.dart';
 import 'package:volleyball_finder/features/courts/presentation/widgets/court_placeholder_image.dart';
 import 'package:volleyball_finder/features/courts/presentation/widgets/court_ui.dart';
 
@@ -17,13 +18,15 @@ class CourtCard extends StatelessWidget {
     super.key,
     required this.court,
     required this.onTap,
-    this.onFavoriteTap,
+    this.onFavoriteRemoving,
     this.distanceText,
   });
 
   final Court court;
   final VoidCallback onTap;
-  final VoidCallback? onFavoriteTap;
+
+  /// Gọi ngay khi bấm bỏ tim một sân đã lưu (vd. để hiện nút Hoàn tác).
+  final VoidCallback? onFavoriteRemoving;
 
   /// Khoảng cách đã định dạng (vd. `1,2 km`), `null` nếu chưa có vị trí.
   final String? distanceText;
@@ -56,10 +59,9 @@ class CourtCard extends StatelessWidget {
                   Positioned(
                     top: 12,
                     right: 12,
-                    child: CircleIconButton(
-                      icon: AppIcons.heart,
-                      onPressed: onFavoriteTap,
-                      tooltip: AppStrings.tabFavorites,
+                    child: FavoriteButton(
+                      courtId: court.id,
+                      onRemoving: onFavoriteRemoving,
                     ),
                   ),
                 ],

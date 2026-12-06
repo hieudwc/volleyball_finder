@@ -8,6 +8,8 @@ import 'package:volleyball_finder/features/courts/domain/entities/court.dart';
 import 'package:volleyball_finder/features/courts/domain/repositories/court_repository.dart';
 import 'package:volleyball_finder/features/courts/presentation/screens/court_detail_screen.dart';
 
+import '../../../../helpers/favorites_provider.dart';
+
 class MockCourtRepository extends Mock implements CourtRepository {}
 
 void main() {
@@ -80,9 +82,11 @@ void main() {
 
   // Chỉ dùng setSurfaceSize — không double-wrap MediaQuery
   Widget buildTestApp(String courtId) {
-    return MaterialApp(
-      theme: AppTheme.light,
-      home: CourtDetailScreen(courtId: courtId),
+    return withFavorites(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: CourtDetailScreen(courtId: courtId),
+      ),
     );
   }
 

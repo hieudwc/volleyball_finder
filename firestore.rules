@@ -50,6 +50,16 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Sân yêu thích: chỉ chủ tài khoản đọc/ghi. Id document là id sân,
+    // dữ liệu chỉ có {courtId, addedAt}, addedAt do server đặt.
+    match /users/{uid}/favorites/{courtId} {
+      allow read, delete: if isSignedIn() && request.auth.uid == uid;
+      allow create, update: if isSignedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['courtId', 'addedAt'])
+        && request.resource.data.courtId == courtId
+        && request.resource.data.addedAt == request.time;
+    }
+
     // Mọi thứ khác: chặn.
     match /{document=**} {
       allow read, write: if false;

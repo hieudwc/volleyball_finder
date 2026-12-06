@@ -9,6 +9,7 @@ import 'package:volleyball_finder/features/courts/presentation/screens/court_lis
 import 'package:volleyball_finder/features/courts/presentation/screens/court_map_screen.dart';
 import 'package:volleyball_finder/features/auth/presentation/screens/email_auth_screen.dart';
 import 'package:volleyball_finder/features/auth/presentation/screens/sign_in_screen.dart';
+import 'package:volleyball_finder/features/favorites/presentation/screens/favorites_screen.dart';
 import 'package:volleyball_finder/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:volleyball_finder/features/profile/presentation/screens/profile_screen.dart';
 
@@ -57,12 +58,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/favorites',
-              builder: (context, state) => const PlaceholderScreen(
-                title: AppStrings.tabFavorites,
-                icon: AppIcons.heart,
-                message: AppStrings.favoritesComingSoonTitle,
-                detail: AppStrings.favoritesComingSoonDetail,
-              ),
+              builder: (context, state) => const FavoritesScreen(),
             ),
           ],
         ),

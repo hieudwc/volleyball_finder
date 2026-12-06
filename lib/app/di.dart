@@ -2,6 +2,9 @@ import 'package:get_it/get_it.dart';
 import 'package:volleyball_finder/features/auth/data/fake_auth_repository.dart';
 import 'package:volleyball_finder/features/auth/data/firebase_auth_repository.dart';
 import 'package:volleyball_finder/features/auth/domain/auth_repository.dart';
+import 'package:volleyball_finder/features/favorites/data/fake_favorites_repository.dart';
+import 'package:volleyball_finder/features/favorites/data/firestore_favorites_repository.dart';
+import 'package:volleyball_finder/features/favorites/domain/favorites_repository.dart';
 import 'package:volleyball_finder/features/profile/data/fake_profile_repository.dart';
 import 'package:volleyball_finder/features/profile/data/firestore_profile_repository.dart';
 import 'package:volleyball_finder/features/profile/domain/profile_repository.dart';
@@ -32,6 +35,13 @@ void setupDependencies({bool useFakeData = false}) {
     getIt.registerLazySingleton<ProfileRepository>(
       () =>
           useFakeData ? FakeProfileRepository() : FirestoreProfileRepository(),
+    );
+  }
+  if (!getIt.isRegistered<FavoritesRepository>()) {
+    getIt.registerLazySingleton<FavoritesRepository>(
+      () => useFakeData
+          ? FakeFavoritesRepository()
+          : FirestoreFavoritesRepository(),
     );
   }
   if (!getIt.isRegistered<LocationService>()) {

@@ -55,17 +55,6 @@ class _CourtListViewState extends State<_CourtListView> {
     super.dispose();
   }
 
-  void _showFavoriteComingSoon() {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text(AppStrings.favoriteComingSoon),
-          duration: Duration(seconds: 2),
-        ),
-      );
-  }
-
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<CourtListCubit>();
@@ -230,7 +219,6 @@ class _CourtListViewState extends State<_CourtListView> {
                   ? null
                   : DistanceUtils.format(state.distanceTo(court)!),
               onTap: () => context.push('/courts/${court.id}'),
-              onFavoriteTap: _showFavoriteComingSoon,
             ),
             const SizedBox(height: 16),
           ],

@@ -23,6 +23,7 @@ import 'package:volleyball_finder/features/courts/presentation/cubit/court_detai
 import 'package:volleyball_finder/features/courts/presentation/cubit/court_detail_state.dart';
 import 'package:volleyball_finder/features/courts/presentation/widgets/court_placeholder_image.dart';
 import 'package:volleyball_finder/features/courts/presentation/widgets/court_ui.dart';
+import 'package:volleyball_finder/features/favorites/presentation/widgets/favorite_button.dart';
 
 /// Chi tiết sân (Figma › 01 · Sân › 1.5): ảnh lớn, thông tin, nút nhanh,
 /// danh sách nhóm, giờ mở cửa, tiện ích, đánh giá, thanh "Chỉ đường" cố định.
@@ -197,12 +198,7 @@ class _CourtDetailContent extends StatelessWidget {
                     onPressed: () => _share(context),
                   ),
                   const SizedBox(width: 8),
-                  CircleIconButton(
-                    icon: AppIcons.heart,
-                    tooltip: AppStrings.tabFavorites,
-                    onPressed: () =>
-                        _toast(context, AppStrings.favoriteComingSoon),
-                  ),
+                  FavoriteButton(courtId: court.id),
                 ],
               ),
             ),
