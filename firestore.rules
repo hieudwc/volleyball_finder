@@ -1,0 +1,34 @@
+rules_version = '2';
+
+// Security Rules cho Cloud Firestore.
+// Deploy: firebase deploy --only firestore
+//
+// Nguyên tắc: mặc định chặn tất cả, chỉ mở đúng những gì app cần.
+// Các collection khác (users, reviews, matches...) sẽ được mở ở bước tương ứng.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Admin là user có users/{uid}.role == 'admin' (đặt tay trong Console).
+    function isAdmin() {
+      return isSignedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Sân bóng chuyền: ai cũng xem được (kể cả chưa đăng nhập),
+    // chỉ admin được thêm/sửa/xóa. Script import dùng Admin SDK nên không bị
+    // rules chặn.
+    match /courts/{courtId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Mọi thứ khác: chặn.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

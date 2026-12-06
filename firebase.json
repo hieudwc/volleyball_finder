@@ -1,0 +1,27 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "volleyball-finder",
+          "appId": "1:75979630491:android:e1fcca9c4be8eb58a0a33e",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "volleyball-finder",
+          "configurations": {
+            "android": "1:75979630491:android:e1fcca9c4be8eb58a0a33e",
+            "ios": "1:75979630491:ios:1c7105157c09914ba0a33e",
+            "web": "1:75979630491:web:38be2e0374d1a2eda0a33e"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

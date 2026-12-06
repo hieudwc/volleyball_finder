@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "75979630491",
+    "project_id": "volleyball-finder",
+    "storage_bucket": "volleyball-finder.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:75979630491:android:e1fcca9c4be8eb58a0a33e",
+        "android_client_info": {
+          "package_name": "com.volleyballfinder.volleyball_finder"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBq2GROaZehHBT0Uzg77GTr6v5ueiK3Kw0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

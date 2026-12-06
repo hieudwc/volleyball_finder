@@ -43,3 +43,16 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Import tool (tools/import_courts)
+tools/import_courts/node_modules/
+
+# Firebase service account keys: never commit
+*service-account*.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+*-sa.json
+
+# Firebase CLI logs
+firebase-debug.log
+firestore-debug.log

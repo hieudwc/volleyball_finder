@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:volleyball_finder/core/constants/app_strings.dart';
 import 'package:volleyball_finder/core/geo/geo_point.dart';
+import 'package:volleyball_finder/core/utils/vietnamese_text.dart';
 
 export 'package:volleyball_finder/core/geo/geo_point.dart';
 
@@ -159,6 +160,19 @@ class CourtFilter extends Equatable {
   }
 
   bool get hasActiveFilter => query.trim().isNotEmpty || type != null;
+
+  /// Sân có khớp bộ lọc không: đúng loại sân và tên/địa chỉ/quận chứa từ
+  /// khóa (không phân biệt hoa thường và dấu tiếng Việt).
+  bool matches(Court court) {
+    if (type != null && court.type != type) return false;
+    final normalizedQuery = VietnameseText.normalize(query.trim());
+    if (normalizedQuery.isEmpty) return true;
+    return [
+      court.name,
+      court.address,
+      court.district,
+    ].any((text) => VietnameseText.normalize(text).contains(normalizedQuery));
+  }
 
   @override
   List<Object?> get props => [query, type];

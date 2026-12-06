@@ -5,7 +5,7 @@ import 'package:volleyball_finder/core/constants/app_strings.dart';
 
 void main() {
   setUpAll(() {
-    setupDependencies();
+    setupDependencies(useFakeData: true);
   });
 
   testWidgets('Hiển thị màn hình danh sách sân và bottom navigation 5 tab', (

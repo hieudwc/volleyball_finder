@@ -1,4 +1,3 @@
-import 'package:volleyball_finder/core/utils/vietnamese_text.dart';
 import 'package:volleyball_finder/features/courts/domain/entities/court.dart';
 import 'package:volleyball_finder/features/courts/domain/repositories/court_repository.dart';
 
@@ -11,6 +10,9 @@ class FakeCourtRepository implements CourtRepository {
   final Duration simulatedDelay;
 
   static final DateTime _baseDate = DateTime(2026, 1, 15);
+
+  /// Dữ liệu mẫu (cũng dùng để sinh file CSV mẫu cho script import).
+  static List<Court> get sampleCourts => List.unmodifiable(_sampleCourts);
 
   static final List<Court> _sampleCourts = [
     Court(
@@ -367,27 +369,7 @@ class FakeCourtRepository implements CourtRepository {
   }) async {
     await Future<void>.delayed(simulatedDelay);
 
-    final normalizedQuery = VietnameseText.normalize(filter.query.trim());
-
-    return _sampleCourts
-        .where((court) {
-          if (filter.type != null && court.type != filter.type) {
-            return false;
-          }
-          if (normalizedQuery.isEmpty) {
-            return true;
-          }
-          return VietnameseText.normalize(
-                court.name,
-              ).contains(normalizedQuery) ||
-              VietnameseText.normalize(
-                court.address,
-              ).contains(normalizedQuery) ||
-              VietnameseText.normalize(
-                court.district,
-              ).contains(normalizedQuery);
-        })
-        .toList(growable: false);
+    return _sampleCourts.where(filter.matches).toList(growable: false);
   }
 
   @override
