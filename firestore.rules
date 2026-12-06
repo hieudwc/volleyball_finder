@@ -165,6 +165,119 @@ service cloud.firestore {
         && request.resource.data.addedAt == request.time;
     }
 
+    // Kèo: ai cũng xem được. Gói Spark không có Cloud Functions nên giữ chỗ
+    // làm bằng transaction trong app; rules bắt số chỗ (slotsFilled), danh
+    // sách người tham gia (memberIds), trạng thái và participants/{uid}
+    // luôn khớp nhau, không bao giờ vượt số người cần.
+    function matchPath(matchId) {
+      return /databases/$(database)/documents/matches/$(matchId);
+    }
+
+    function participantPath(matchId, uid) {
+      return /databases/$(database)/documents/matches/$(matchId)/participants/$(uid);
+    }
+
+    function validNewMatch(d) {
+      let court = get(courtPath(d.courtId)).data;
+      return d.keys().hasOnly(['hostId', 'hostName', 'hostAvatar',
+            'contactPhone', 'courtId', 'courtName', 'city', 'district',
+            'startAt', 'endAt', 'skillLevel', 'slotsNeeded', 'slotsFilled',
+            'memberIds', 'pricePerPerson', 'note', 'status', 'createdAt'])
+        && d.hostId == request.auth.uid
+        && d.hostName is string && d.hostName.size() > 0
+        && d.hostName.size() <= 60
+        && (d.get('hostAvatar', null) == null
+            || (d.hostAvatar is string && d.hostAvatar.size() <= 2048))
+        && (d.get('contactPhone', null) == null
+            || (d.contactPhone is string && d.contactPhone.size() <= 20))
+        // Thông tin sân phải đúng với sân thật.
+        && d.courtId is string && exists(courtPath(d.courtId))
+        && d.courtName == court.name
+        && d.city == court.city && d.district == court.district
+        && d.startAt is timestamp && d.startAt > request.time
+        && d.startAt < request.time + duration.value(61, 'd')
+        && d.endAt is timestamp && d.endAt > d.startAt
+        && d.endAt <= d.startAt + duration.value(8, 'h')
+        && (d.get('skillLevel', null) == null
+            || d.skillLevel in ['beginner', 'intermediate', 'advanced'])
+        && d.slotsNeeded is int && d.slotsNeeded >= 1 && d.slotsNeeded <= 20
+        && d.slotsFilled == 0 && d.memberIds == []
+        && d.pricePerPerson is int && d.pricePerPerson >= 0
+        && d.pricePerPerson <= 1000000
+        && d.note is string && d.note.size() <= 500
+        && d.status == 'open'
+        && d.createdAt == request.time;
+    }
+
+    // Tham gia hoặc rời kèo: chỉ đổi slotsFilled/memberIds/status, đúng 1
+    // người (chính mình) và cùng lúc tạo/xóa participants/{uid}.
+    function validMemberChange(matchId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let uid = request.auth.uid;
+      let p = participantPath(matchId, uid);
+      let joining = !exists(p) && existsAfter(p);
+      let leaving = exists(p) && !existsAfter(p);
+      let filled = after.memberIds.size();
+      return uid != before.hostId
+        && before.status in ['open', 'full']
+        && after.diff(before).affectedKeys()
+             .hasOnly(['slotsFilled', 'memberIds', 'status'])
+        && after.slotsFilled == filled
+        && filled <= before.slotsNeeded
+        && after.status == (filled >= before.slotsNeeded ? 'full' : 'open')
+        && ((joining
+              && before.startAt > request.time
+              && !(uid in before.memberIds)
+              && filled == before.memberIds.size() + 1
+              && after.memberIds.toSet()
+                   == before.memberIds.toSet().union([uid].toSet()))
+          || (leaving
+              && uid in before.memberIds
+              && filled == before.memberIds.size() - 1
+              && after.memberIds.toSet()
+                   == before.memberIds.toSet().difference([uid].toSet())));
+    }
+
+    match /matches/{matchId} {
+      allow read: if true;
+      allow create: if isSignedIn() && validNewMatch(request.resource.data);
+      // Chủ kèo chỉ được hủy kèo (không xóa, để người tham gia còn thấy).
+      allow update: if isSignedIn() && (
+        (request.auth.uid == resource.data.hostId
+          && resource.data.status in ['open', 'full']
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status'])
+          && request.resource.data.status == 'cancelled')
+        || validMemberChange(matchId));
+      allow delete: if isAdmin();
+
+      // Người tham gia: id = uid. Tự thêm/xóa mình (cùng transaction với
+      // kèo); chủ kèo chỉ được đánh dấu đã/chưa đóng tiền.
+      match /participants/{uid} {
+        allow read: if true;
+        allow create: if isSignedIn() && request.auth.uid == uid
+          && request.resource.data.keys()
+               .hasOnly(['name', 'avatarUrl', 'joinedAt', 'paid'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 60
+          && (request.resource.data.get('avatarUrl', null) == null
+              || (request.resource.data.avatarUrl is string
+                  && request.resource.data.avatarUrl.size() <= 2048))
+          && request.resource.data.paid == false
+          && request.resource.data.joinedAt == request.time
+          && uid in getAfter(matchPath(matchId)).data.memberIds;
+        allow delete: if isSignedIn() && request.auth.uid == uid
+          && !(uid in getAfter(matchPath(matchId)).data.memberIds);
+        allow update: if isSignedIn()
+          && get(matchPath(matchId)).data.hostId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['paid'])
+          && request.resource.data.paid is bool;
+      }
+    }
+
     // Mọi thứ khác: chặn.
     match /{document=**} {
       allow read, write: if false;

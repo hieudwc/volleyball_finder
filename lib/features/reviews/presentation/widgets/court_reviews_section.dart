@@ -185,7 +185,12 @@ class _SummaryCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                StarRow(rating: court.ratingAvg, size: 15),
+                // Màn hẹp: thu nhỏ hàng sao thay vì tràn.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: StarRow(rating: court.ratingAvg, size: 15),
+                ),
                 const SizedBox(height: 4),
                 Text(
                   court.ratingCount == 0

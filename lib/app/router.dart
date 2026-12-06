@@ -3,13 +3,17 @@ import 'package:go_router/go_router.dart';
 import 'package:volleyball_finder/core/constants/app_strings.dart';
 import 'package:volleyball_finder/core/theme/app_icons.dart';
 import 'package:volleyball_finder/core/widgets/ios_tab_bar.dart';
-import 'package:volleyball_finder/core/widgets/placeholder_screen.dart';
 import 'package:volleyball_finder/features/courts/presentation/screens/court_detail_screen.dart';
 import 'package:volleyball_finder/features/courts/presentation/screens/court_list_screen.dart';
 import 'package:volleyball_finder/features/courts/presentation/screens/court_map_screen.dart';
 import 'package:volleyball_finder/features/auth/presentation/screens/email_auth_screen.dart';
 import 'package:volleyball_finder/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:volleyball_finder/features/favorites/presentation/screens/favorites_screen.dart';
+import 'package:volleyball_finder/features/courts/domain/entities/court.dart';
+import 'package:volleyball_finder/features/matches/presentation/screens/court_picker_screen.dart';
+import 'package:volleyball_finder/features/matches/presentation/screens/create_match_screen.dart';
+import 'package:volleyball_finder/features/matches/presentation/screens/match_detail_screen.dart';
+import 'package:volleyball_finder/features/matches/presentation/screens/matches_screen.dart';
 import 'package:volleyball_finder/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:volleyball_finder/features/profile/presentation/screens/profile_screen.dart';
 import 'package:volleyball_finder/features/reviews/presentation/screens/my_reviews_screen.dart';
@@ -47,12 +51,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/matches',
-              builder: (context, state) => const PlaceholderScreen(
-                title: AppStrings.tabMatches,
-                icon: AppIcons.players,
-                message: AppStrings.matchesComingSoonTitle,
-                detail: AppStrings.matchesComingSoonDetail,
-              ),
+              builder: (context, state) => const MatchesScreen(),
             ),
           ],
         ),
@@ -100,6 +99,30 @@ final GoRouter appRouter = GoRouter(
       parentNavigatorKey: _rootNavigatorKey,
       path: '/profile/reviews',
       builder: (context, state) => const MyReviewsScreen(),
+    ),
+    // Đăng kèo (`extra`: sân chọn sẵn) và chọn sân (`extra`: id sân đang
+    // chọn). Đặt trước `/matches/:matchId` để "new" không bị hiểu là id.
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/matches/new',
+      pageBuilder: (context, state) => MaterialPage(
+        fullscreenDialog: true,
+        child: CreateMatchScreen(court: state.extra as Court?),
+      ),
+      routes: [
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: 'court',
+          builder: (context, state) =>
+              CourtPickerScreen(selectedId: state.extra as String?),
+        ),
+      ],
+    ),
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/matches/:matchId',
+      builder: (context, state) =>
+          MatchDetailScreen(matchId: state.pathParameters['matchId']!),
     ),
     GoRoute(
       parentNavigatorKey: _rootNavigatorKey,

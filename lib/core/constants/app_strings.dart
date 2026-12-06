@@ -14,9 +14,6 @@ abstract final class AppStrings {
   static const comingSoonSubtitle =
       'Chúng tôi đang hoàn thiện màn hình này cho phiên bản tiếp theo.';
 
-  static const matchesComingSoonTitle = 'Tìm kèo sắp ra mắt';
-  static const matchesComingSoonDetail =
-      'Đăng kèo khi thiếu người và tham gia các trận bóng chuyền gần bạn.';
   static const profileComingSoonTitle = 'Đăng nhập sắp ra mắt';
   static const profileComingSoonDetail =
       'Đăng nhập bằng Google hoặc số điện thoại để đánh giá sân và lưu sân yêu thích.';
@@ -243,4 +240,87 @@ abstract final class AppStrings {
   static const myReviewsEmptyTitle = 'Bạn chưa đánh giá sân nào';
   static const myReviewsEmptyDetail =
       'Đánh giá sân bạn đã chơi để giúp người khác chọn sân.';
+
+  // Tìm kèo
+  static const matchesUpcoming = 'Sắp tới';
+  static const matchesMine = 'Kèo của tôi';
+  static const createMatch = 'Đăng kèo';
+  static const post = 'Đăng';
+  static const matchesEmptyTitle = 'Chưa có kèo nào';
+  static const matchesEmptyDetail =
+      'Thiếu người? Đăng kèo để rủ thêm người chơi cùng.';
+  static const myMatchesEmptyTitle = 'Bạn chưa có kèo nào';
+  static const myMatchesEmptyDetail =
+      'Kèo bạn đăng hoặc tham gia sẽ hiện ở đây.';
+  static const matchesSignInTitle = 'Đăng nhập để xem kèo của bạn';
+  static const matchesSignInDetail =
+      'Đăng kèo, tham gia kèo và theo dõi ai đã đóng tiền.';
+  static const matchesLoadError = 'Không tải được danh sách kèo.';
+  static const matchLoadError = 'Không tải được kèo.';
+  static const matchNotFound = 'Kèo không còn tồn tại.';
+  static const matchTitle = 'Chi tiết kèo';
+  static const slotsLeftPrefix = 'Thiếu';
+  static const slotsLeftSuffix = 'người';
+  static const matchFull = 'Đủ người';
+  static const matchCancelled = 'Đã hủy';
+  static const matchEnded = 'Đã kết thúc';
+  static const matchStarted = 'Đang diễn ra';
+  static const yourMatch = 'Kèo của bạn';
+  static const joined = 'Đã tham gia';
+  static const anySkill = 'Mọi trình độ';
+  static const anySkillShort = 'Tất cả';
+  static const matchInfo = 'Thông tin kèo';
+  static const freeOrSplit = 'Chia sau';
+  static const perPerson = '/người';
+  static const hostedBy = 'Chủ kèo';
+  static const court = 'Sân';
+  static const time = 'Thời gian';
+  static const date = 'Ngày';
+  static const startTime = 'Bắt đầu';
+  static const duration = 'Thời lượng';
+  static const slotsNeeded = 'Cần thêm';
+  static const pricePerPersonLabel = 'Giá mỗi người';
+  static const contactPhone = 'SĐT liên hệ';
+  static const contactPhoneHint = 'Không bắt buộc';
+  static const matchNote = 'Ghi chú';
+  static const matchNoteHint =
+      'Ví dụ: đánh 6 người, mang giày sân gỗ, chia tiền sân sau...';
+  static const chooseCourt = 'Chọn sân';
+  static const searchCourtHint = 'Tìm sân theo tên, khu vực';
+  static const startInPast = 'Giờ bắt đầu đã qua, hãy chọn giờ khác.';
+  static const priceInvalid = 'Giá không hợp lệ.';
+  static const noteTooLong = 'Ghi chú tối đa 500 ký tự.';
+  static const matchPublicNote =
+      'Kèo hiển thị công khai kèm tên của bạn và SĐT (nếu có).';
+  static const matchCreated = 'Đã đăng kèo';
+  static const matchCreateError = 'Không đăng được kèo. Thử lại sau.';
+  static const joinMatch = 'Tham gia';
+  static const leaveMatch = 'Rời kèo';
+  static const cancelMatch = 'Hủy kèo';
+  static const leaveMatchConfirm = 'Rời kèo này?';
+  static const cancelMatchConfirm = 'Hủy kèo này?';
+  static const cancelMatchDetail =
+      'Người đã tham gia sẽ thấy kèo bị hủy. Không hoàn tác được.';
+  static const keep = 'Không';
+  static const done = 'Xong';
+  static const joinedMatch = 'Đã tham gia kèo';
+  static const leftMatch = 'Đã rời kèo';
+  static const cancelledMatch = 'Đã hủy kèo';
+  static const matchActionError = 'Không thực hiện được. Thử lại sau.';
+  static const matchErrorFull = 'Kèo vừa đủ người mất rồi.';
+  static const matchErrorStarted = 'Kèo đã bắt đầu.';
+  static const matchErrorCancelled = 'Kèo đã bị hủy.';
+  static const participants = 'Người tham gia';
+  static const noParticipants = 'Chưa có ai tham gia.';
+  static const paid = 'Đã đóng';
+  static const unpaid = 'Chưa đóng';
+  static const paidHint = 'Chạm vào người tham gia để đánh dấu đã đóng tiền.';
+  static const you = 'Bạn';
+  static const viewCourt = 'Xem sân';
+  static const call = 'Gọi';
+  static const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  static const today = 'Hôm nay';
+  static const tomorrow = 'Ngày mai';
+  static const hours = 'giờ';
+  static const minutesShort = 'phút';
 }
