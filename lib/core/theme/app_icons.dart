@@ -28,6 +28,8 @@ abstract final class AppIcons {
   static const IconData filter = CupertinoIcons.slider_horizontal_3;
   static const IconData share = CupertinoIcons.share;
   static const IconData more = CupertinoIcons.ellipsis;
+  static const IconData edit = CupertinoIcons.pencil;
+  static const IconData trash = CupertinoIcons.trash;
   static const IconData directions = CupertinoIcons.arrow_turn_up_right;
   static const IconData nearMe = CupertinoIcons.location;
   static const IconData nearMeFill = CupertinoIcons.location_fill;

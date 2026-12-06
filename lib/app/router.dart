@@ -12,6 +12,8 @@ import 'package:volleyball_finder/features/auth/presentation/screens/sign_in_scr
 import 'package:volleyball_finder/features/favorites/presentation/screens/favorites_screen.dart';
 import 'package:volleyball_finder/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:volleyball_finder/features/profile/presentation/screens/profile_screen.dart';
+import 'package:volleyball_finder/features/reviews/presentation/screens/my_reviews_screen.dart';
+import 'package:volleyball_finder/features/reviews/presentation/screens/write_review_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -96,11 +98,30 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       parentNavigatorKey: _rootNavigatorKey,
+      path: '/profile/reviews',
+      builder: (context, state) => const MyReviewsScreen(),
+    ),
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
       path: '/courts/:courtId',
       builder: (context, state) {
         final courtId = state.pathParameters['courtId']!;
         return CourtDetailScreen(courtId: courtId);
       },
+      routes: [
+        // Viết/sửa đánh giá; `extra` là tên sân.
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: 'review',
+          pageBuilder: (context, state) => MaterialPage(
+            fullscreenDialog: true,
+            child: WriteReviewScreen(
+              courtId: state.pathParameters['courtId']!,
+              courtName: state.extra as String? ?? '',
+            ),
+          ),
+        ),
+      ],
     ),
   ],
 );

@@ -21,9 +21,114 @@ service cloud.firestore {
     // Sân bóng chuyền: ai cũng xem được (kể cả chưa đăng nhập),
     // chỉ admin được thêm/sửa/xóa. Script import dùng Admin SDK nên không bị
     // rules chặn.
+    function courtPath(courtId) {
+      return /databases/$(database)/documents/courts/$(courtId);
+    }
+
+    function reviewPath(courtId, uid) {
+      return /databases/$(database)/documents/courts/$(courtId)/reviews/$(uid);
+    }
+
+    // Tổng số sao của sân. Sân cũ chưa có ratingSum thì suy từ avg × count
+    // (app tính y hệt, xem lib/features/reviews/domain/rating_math.dart).
+    function ratingSumOf(data) {
+      return data.get('ratingSum',
+        data.get('ratingAvg', 0) * data.get('ratingCount', 0));
+    }
+
+    function near(a, b) {
+      return math.abs(a - b) < 0.001;
+    }
+
+    // Gói Spark không có Cloud Functions: người dùng tự cập nhật điểm sân
+    // trong cùng transaction với đánh giá của mình. Chỉ cho đổi 3 trường
+    // điểm, và phải khớp đúng với thay đổi đánh giá của chính người đó.
+    function validRatingUpdate(courtId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let p = reviewPath(courtId, request.auth.uid);
+      let had = exists(p);
+      let has = existsAfter(p);
+      let oldStars = had ? get(p).data.rating : 0;
+      let newStars = has ? getAfter(p).data.rating : 0;
+      let newCount = before.get('ratingCount', 0)
+        + (has ? 1 : 0) - (had ? 1 : 0);
+      let newSum = newCount == 0 ? 0 : ratingSumOf(before) + newStars - oldStars;
+      return (had || has)
+        && after.diff(before).affectedKeys()
+             .hasOnly(['ratingSum', 'ratingCount', 'ratingAvg'])
+        && after.ratingCount == newCount
+        && near(after.ratingSum, newSum)
+        && near(after.ratingAvg, newCount == 0 ? 0 : newSum / newCount);
+    }
+
     match /courts/{courtId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isSignedIn() && validRatingUpdate(courtId));
+
+      // Đánh giá: id = uid người viết, nên mỗi người 1 đánh giá mỗi sân.
+      match /reviews/{uid} {
+        function isOwner() {
+          return isSignedIn() && request.auth.uid == uid;
+        }
+
+        function validReview(d) {
+          return d.keys().hasOnly(['userId', 'userName', 'userAvatar',
+                'courtName', 'rating', 'comment', 'photos', 'status',
+                'createdAt', 'updatedAt'])
+            && d.userId == uid
+            && d.rating is int && d.rating >= 1 && d.rating <= 5
+            && d.comment is string && d.comment.size() <= 1000
+            && d.userName is string && d.userName.size() <= 60
+            && (d.get('userAvatar', null) == null
+                || (d.userAvatar is string && d.userAvatar.size() <= 2048))
+            && d.courtName is string && d.courtName.size() <= 200
+            // Chưa hỗ trợ ảnh (Storage cần gói Blaze).
+            && d.photos is list && d.photos.size() == 0
+            && d.updatedAt == request.time;
+        }
+
+        // Điểm sân phải được cập nhật cùng lúc (transaction).
+        function courtAfter() {
+          return getAfter(courtPath(courtId)).data;
+        }
+        function courtBefore() {
+          return get(courtPath(courtId)).data;
+        }
+
+        // Chủ đánh giá luôn đọc được của mình (kể cả bị ẩn, chưa tồn tại);
+        // người khác chỉ đọc đánh giá đang hiện.
+        allow read: if isOwner() || isAdmin()
+          || resource.data.status == 'visible';
+
+        allow create: if isOwner()
+          && validReview(request.resource.data)
+          && request.resource.data.status == 'visible'
+          && request.resource.data.createdAt == request.time
+          && courtAfter().ratingCount == courtBefore().get('ratingCount', 0) + 1;
+
+        allow update: if isOwner()
+          && validReview(request.resource.data)
+          && request.resource.data.status == resource.data.status
+          && request.resource.data.createdAt == resource.data.createdAt
+          && near(ratingSumOf(courtAfter()), ratingSumOf(courtBefore())
+               + request.resource.data.rating - resource.data.rating);
+
+        // Admin ẩn/hiện đánh giá (không đổi gì khác).
+        allow update: if isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status']);
+
+        allow delete: if isOwner()
+          && courtAfter().ratingCount == courtBefore().get('ratingCount', 0) - 1;
+      }
+    }
+
+    // Màn "Đánh giá của tôi": truy vấn collection group theo userId.
+    match /{path=**}/reviews/{reviewId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
     }
 
     // Hồ sơ người dùng: chỉ chủ tài khoản đọc/ghi hồ sơ của mình.

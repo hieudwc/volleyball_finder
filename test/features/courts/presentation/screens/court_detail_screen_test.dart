@@ -7,6 +7,9 @@ import 'package:volleyball_finder/core/constants/app_strings.dart';
 import 'package:volleyball_finder/features/courts/domain/entities/court.dart';
 import 'package:volleyball_finder/features/courts/domain/repositories/court_repository.dart';
 import 'package:volleyball_finder/features/courts/presentation/screens/court_detail_screen.dart';
+import 'package:volleyball_finder/features/courts/data/repositories/fake_court_repository.dart';
+import 'package:volleyball_finder/features/reviews/data/fake_review_repository.dart';
+import 'package:volleyball_finder/features/reviews/domain/review_repository.dart';
 
 import '../../../../helpers/favorites_provider.dart';
 
@@ -72,11 +75,24 @@ void main() {
       GetIt.instance.unregister<CourtRepository>();
     }
     GetIt.instance.registerLazySingleton<CourtRepository>(() => mockRepository);
+    if (GetIt.instance.isRegistered<ReviewRepository>()) {
+      GetIt.instance.unregister<ReviewRepository>();
+    }
+    GetIt.instance.registerLazySingleton<ReviewRepository>(
+      () => FakeReviewRepository(
+        courts: FakeCourtRepository(),
+        delay: Duration.zero,
+        seedSamples: false,
+      ),
+    );
   });
 
   tearDown(() {
     if (GetIt.instance.isRegistered<CourtRepository>()) {
       GetIt.instance.unregister<CourtRepository>();
+    }
+    if (GetIt.instance.isRegistered<ReviewRepository>()) {
+      GetIt.instance.unregister<ReviewRepository>();
     }
   });
 

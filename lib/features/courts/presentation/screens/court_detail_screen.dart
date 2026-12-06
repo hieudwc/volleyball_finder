@@ -24,6 +24,7 @@ import 'package:volleyball_finder/features/courts/presentation/cubit/court_detai
 import 'package:volleyball_finder/features/courts/presentation/widgets/court_placeholder_image.dart';
 import 'package:volleyball_finder/features/courts/presentation/widgets/court_ui.dart';
 import 'package:volleyball_finder/features/favorites/presentation/widgets/favorite_button.dart';
+import 'package:volleyball_finder/features/reviews/presentation/widgets/court_reviews_section.dart';
 
 /// Chi tiết sân (Figma › 01 · Sân › 1.5): ảnh lớn, thông tin, nút nhanh,
 /// danh sách nhóm, giờ mở cửa, tiện ích, đánh giá, thanh "Chỉ đường" cố định.
@@ -166,10 +167,13 @@ class _CourtDetailContent extends StatelessWidget {
                           _Amenities(amenities: court.amenities),
                         ],
                         const SizedBox(height: 28),
-                        _ReviewsSummary(
+                        CourtReviewsSection(
                           court: court,
-                          onWrite: () =>
-                              _toast(context, AppStrings.reviewsComingSoon),
+                          onRatingChanged: (r) =>
+                              context.read<CourtDetailCubit>().updateRating(
+                                ratingAvg: r.ratingAvg,
+                                ratingCount: r.ratingCount,
+                              ),
                         ),
                       ],
                     ),
@@ -476,82 +480,6 @@ class _Amenities extends StatelessWidget {
                 ],
               );
             },
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ReviewsSummary extends StatelessWidget {
-  const _ReviewsSummary({required this.court, required this.onWrite});
-
-  final Court court;
-  final VoidCallback onWrite;
-
-  @override
-  Widget build(BuildContext context) {
-    final full = court.ratingAvg.round();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SectionHeader(AppStrings.reviewsTitle),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.secondaryGroupedBackground,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
-          child: Row(
-            children: [
-              Text(
-                court.ratingCount == 0
-                    ? '–'
-                    : court.ratingAvg.toStringAsFixed(1),
-                style: AppTextStyles.largeTitle,
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (var i = 1; i <= 5; i++)
-                          Icon(
-                            i <= full ? AppIcons.starFill : AppIcons.star,
-                            size: 15,
-                            color: i <= full
-                                ? AppColors.yellow
-                                : AppColors.tertiaryLabel,
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      court.ratingCount == 0
-                          ? AppStrings.noReviewsYet
-                          : '${court.ratingCount} ${AppStrings.reviewsCountSuffix}',
-                      style: AppTextStyles.footnote.copyWith(
-                        color: AppColors.secondaryLabel,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              // Co lại (cắt chữ) khi cỡ chữ hệ thống lớn, tránh tràn hàng.
-              Flexible(
-                child: AppButton(
-                  label: AppStrings.writeReview,
-                  icon: AppIcons.star,
-                  style: AppButtonStyle.tinted,
-                  size: AppButtonSize.medium,
-                  onPressed: onWrite,
-                ),
-              ),
-            ],
           ),
         ),
       ],

@@ -80,7 +80,6 @@ abstract final class AppStrings {
   static const priceLabel = 'Giá thuê';
   static const reviewsTitle = 'Đánh giá';
   static const writeReview = 'Viết đánh giá';
-  static const reviewsComingSoon = 'Tính năng đánh giá sẽ có ở bước sau';
   static const share = 'Chia sẻ';
   static const copiedCourtInfo = 'Đã sao chép thông tin sân';
   static const openNow = 'Đang mở cửa';
@@ -211,4 +210,37 @@ abstract final class AppStrings {
       'Lưu các sân hay đến và xem lại trên mọi thiết bị.';
   static const browseCourts = 'Xem danh sách sân';
   static const savedCourtsSummary = 'sân đã lưu · mới lưu trước';
+
+  // Reviews
+  static const editReview = 'Sửa đánh giá';
+  static const yourReview = 'Đánh giá của bạn';
+  static const reviewFormTitle = 'Đánh giá sân';
+  static const send = 'Gửi';
+  static const delete = 'Xóa';
+  static const ratingLabels = [
+    'Tệ',
+    'Chưa tốt',
+    'Bình thường',
+    'Tốt',
+    'Tuyệt vời',
+  ];
+  static const tapToRate = 'Chạm vào sao để chấm điểm';
+  static const commentLabel = 'Nhận xét (không bắt buộc)';
+  static const commentHint =
+      'Mặt sân, ánh sáng, giá, chỗ gửi xe, có dễ tìm người chơi cùng không...';
+  static const commentTooLong = 'Nhận xét tối đa 1000 ký tự';
+  static const reviewPublicNote =
+      'Đánh giá hiển thị công khai kèm tên và ảnh đại diện của bạn.';
+  static const deleteReview = 'Xóa đánh giá';
+  static const deleteReviewConfirm = 'Xóa đánh giá của bạn cho sân này?';
+  static const reviewSaved = 'Đã lưu đánh giá';
+  static const reviewDeleted = 'Đã xóa đánh giá';
+  static const reviewSaveError = 'Không lưu được đánh giá. Thử lại sau.';
+  static const reviewsLoadError = 'Không tải được đánh giá.';
+  static const noReviewsDetail = 'Hãy là người đầu tiên đánh giá sân này.';
+  static const reviewEdited = 'đã sửa';
+  static const reviewHidden = 'Đang bị ẩn';
+  static const myReviewsEmptyTitle = 'Bạn chưa đánh giá sân nào';
+  static const myReviewsEmptyDetail =
+      'Đánh giá sân bạn đã chơi để giúp người khác chọn sân.';
 }

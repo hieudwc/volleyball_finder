@@ -111,6 +111,37 @@ class Court extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  /// Bản sao với điểm đánh giá mới (sau khi có người viết/sửa/xóa đánh giá).
+  Court withRating({required double ratingAvg, required int ratingCount}) {
+    return Court(
+      id: id,
+      name: name,
+      address: address,
+      city: city,
+      district: district,
+      location: location,
+      geohash: geohash,
+      type: type,
+      surface: surface,
+      courtCount: courtCount,
+      priceMin: priceMin,
+      priceMax: priceMax,
+      openHours: openHours,
+      amenities: amenities,
+      phone: phone,
+      zalo: zalo,
+      photos: photos,
+      googlePlaceId: googlePlaceId,
+      ratingAvg: ratingAvg,
+      ratingCount: ratingCount,
+      status: status,
+      ownerId: ownerId,
+      verifiedAt: verifiedAt,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+    );
+  }
+
   @override
   List<Object?> get props => [
     id,

@@ -363,30 +363,50 @@ class FakeCourtRepository implements CourtRepository {
     ),
   ];
 
+  /// Điểm đánh giá đã thay đổi trong phiên chạy (do FakeReviewRepository).
+  final Map<String, ({double avg, int count})> _ratings = {};
+
+  /// Ghi điểm mới của sân (gọi khi có đánh giá được thêm/sửa/xóa).
+  void setRating(String courtId, {required double avg, required int count}) {
+    _ratings[courtId] = (avg: avg, count: count);
+  }
+
+  /// Sân mẫu theo [id], đã áp điểm mới nếu có; dùng đồng bộ, không trễ.
+  Court? courtNow(String id) {
+    for (final court in _sampleCourts) {
+      if (court.id == id) return _apply(court);
+    }
+    return null;
+  }
+
+  Court _apply(Court court) {
+    final r = _ratings[court.id];
+    return r == null
+        ? court
+        : court.withRating(ratingAvg: r.avg, ratingCount: r.count);
+  }
+
   @override
   Future<List<Court>> getCourts({
     CourtFilter filter = const CourtFilter(),
   }) async {
     await Future<void>.delayed(simulatedDelay);
 
-    return _sampleCourts.where(filter.matches).toList(growable: false);
+    return _sampleCourts
+        .where(filter.matches)
+        .map(_apply)
+        .toList(growable: false);
   }
 
   @override
   Future<Court?> getCourtById(String id) async {
     await Future<void>.delayed(simulatedDelay);
-    for (final court in _sampleCourts) {
-      if (court.id == id) {
-        return court;
-      }
-    }
-    return null;
+    return courtNow(id);
   }
 
   @override
   Future<List<Court>> getCourtsByIds(List<String> ids) async {
     await Future<void>.delayed(simulatedDelay);
-    final byId = {for (final c in _sampleCourts) c.id: c};
-    return [for (final id in ids) ?byId[id]];
+    return [for (final id in ids) ?courtNow(id)];
   }
 }

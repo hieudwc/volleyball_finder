@@ -6,6 +6,9 @@ import 'package:volleyball_finder/features/favorites/data/fake_favorites_reposit
 import 'package:volleyball_finder/features/favorites/data/firestore_favorites_repository.dart';
 import 'package:volleyball_finder/features/favorites/domain/favorites_repository.dart';
 import 'package:volleyball_finder/features/profile/data/fake_profile_repository.dart';
+import 'package:volleyball_finder/features/reviews/data/fake_review_repository.dart';
+import 'package:volleyball_finder/features/reviews/data/firestore_review_repository.dart';
+import 'package:volleyball_finder/features/reviews/domain/review_repository.dart';
 import 'package:volleyball_finder/features/profile/data/firestore_profile_repository.dart';
 import 'package:volleyball_finder/features/profile/domain/profile_repository.dart';
 import 'package:volleyball_finder/core/services/geolocator_location_service.dart';
@@ -42,6 +45,16 @@ void setupDependencies({bool useFakeData = false}) {
       () => useFakeData
           ? FakeFavoritesRepository()
           : FirestoreFavoritesRepository(),
+    );
+  }
+  if (!getIt.isRegistered<ReviewRepository>()) {
+    getIt.registerLazySingleton<ReviewRepository>(
+      () => useFakeData
+          // Bản giả cập nhật luôn điểm của sân mẫu, như transaction thật.
+          ? FakeReviewRepository(
+              courts: getIt<CourtRepository>() as FakeCourtRepository,
+            )
+          : FirestoreReviewRepository(),
     );
   }
   if (!getIt.isRegistered<LocationService>()) {

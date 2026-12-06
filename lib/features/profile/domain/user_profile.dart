@@ -1,3 +1,4 @@
+import 'package:volleyball_finder/core/utils/name_initials.dart';
 import 'package:equatable/equatable.dart';
 import 'package:volleyball_finder/core/constants/app_strings.dart';
 
@@ -62,16 +63,7 @@ class UserProfile extends Equatable {
   final String role;
 
   /// Chữ viết tắt cho avatar, vd. "Đức Hiếu" → "ĐH".
-  String get initials {
-    final parts = displayName
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((p) => p.isNotEmpty)
-        .toList();
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return (parts[parts.length - 2][0] + parts.last[0]).toUpperCase();
-  }
+  String get initials => nameInitials(displayName);
 
   /// "Cầu Giấy, Hà Nội" hoặc chuỗi rỗng.
   String get area =>

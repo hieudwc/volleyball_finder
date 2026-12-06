@@ -47,4 +47,15 @@ class CourtDetailCubit extends Cubit<CourtDetailState> {
       );
     }
   }
+
+  /// Cập nhật điểm sau khi người dùng viết/sửa/xóa đánh giá (không tải lại).
+  void updateRating({required double ratingAvg, required int ratingCount}) {
+    final court = state.court;
+    if (court == null) return;
+    emit(
+      state.copyWith(
+        court: court.withRating(ratingAvg: ratingAvg, ratingCount: ratingCount),
+      ),
+    );
+  }
 }

@@ -205,10 +205,11 @@ class _SignedInView extends StatelessWidget {
                     showChevron: true,
                     onTap: () => context.go('/favorites'),
                   ),
-                  const ListRowTile(
+                  ListRowTile(
                     icon: AppIcons.star,
                     title: AppStrings.myReviews,
-                    value: AppStrings.comingSoonShort,
+                    showChevron: true,
+                    onTap: () => context.push('/profile/reviews'),
                   ),
                 ],
               ),
