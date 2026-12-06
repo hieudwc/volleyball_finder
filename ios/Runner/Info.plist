@@ -43,6 +43,21 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- Google Sign-In: Client ID iOS (iosClientId trong lib/firebase_options.dart)
+	     và URL scheme đảo ngược của nó để Google trả kết quả đăng nhập về app. -->
+	<key>GIDClientID</key>
+	<string>75979630491-hhg53q6nna6bo9hll0buh1kohe8771f7.apps.googleusercontent.com</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.75979630491-hhg53q6nna6bo9hll0buh1kohe8771f7</string>
+			</array>
+		</dict>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

@@ -1,0 +1,47 @@
+# Build file .ipa CHƯA KÝ trên máy macOS của GitHub, để tải về Windows rồi
+# ký + cài vào iPhone bằng Sideloadly/AltStore.
+#
+# Chạy tay: GitHub → tab Actions → "iOS build (unsigned)" → Run workflow.
+# Không tự chạy mỗi lần push để khỏi tốn phút macOS (repo private bị tính x10).
+#
+# Cần 1 secret: Settings → Secrets and variables → Actions → MAPTILER_KEY.
+name: iOS build (unsigned)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.5'
+          channel: stable
+          cache: true
+
+      - name: Cài package
+        run: flutter pub get
+
+      - name: Build iOS (không ký)
+        env:
+          MAPTILER_KEY: ${{ secrets.MAPTILER_KEY }}
+        run: |
+          flutter build ios --release --no-codesign \
+            --dart-define=MAPTILER_KEY="$MAPTILER_KEY"
+
+      - name: Đóng gói .ipa
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa
+          zip -qr volleyball_finder-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: volleyball_finder-unsigned-ipa
+          path: build/ipa/volleyball_finder-unsigned.ipa
+          retention-days: 7
