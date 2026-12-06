@@ -148,11 +148,6 @@ class _AppMark extends StatelessWidget {
         height: 104,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFFF8C4D), Color(0xFFED541F)],
-          ),
           boxShadow: const [
             BoxShadow(
               color: Color(0x59FF6B2C),
@@ -161,10 +156,14 @@ class _AppMark extends StatelessWidget {
             ),
           ],
         ),
-        child: const Icon(
-          AppIcons.courtsFill,
-          size: 56,
-          color: AppColors.onPrimary,
+        // Logo app (assets/branding), bo góc như icon trên màn hình chính.
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Image.asset(
+            'assets/branding/icon_full.png',
+            semanticLabel: AppStrings.appName,
+            filterQuality: FilterQuality.medium,
+          ),
         ),
       ),
     );

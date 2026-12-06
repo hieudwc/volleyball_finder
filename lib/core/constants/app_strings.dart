@@ -1,6 +1,6 @@
 /// Toàn bộ chuỗi hiển thị tiếng Việt dùng trong ứng dụng.
 abstract final class AppStrings {
-  static const appName = 'Tìm Sân Bóng Chuyền';
+  static const appName = 'Chuyền Ơi';
 
   // Bottom navigation tabs
   static const tabCourts = 'Sân';

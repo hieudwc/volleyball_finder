@@ -64,6 +64,7 @@ dev_dependencies:
   json_serializable: ^6.11.2
   bloc_test: ^10.0.1
   mocktail: ^1.0.5
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -75,6 +76,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/branding/icon_full.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -106,3 +110,18 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Icon app: tạo bằng `dart run flutter_launcher_icons` (nguồn ở assets/branding).
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/branding/icon_full.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "#FF6B2C"
+  adaptive_icon_foreground: "assets/branding/icon_foreground.png"
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: "assets/branding/icon_full.png"
+    background_color: "#FF6B2C"
+    theme_color: "#FF6B2C"

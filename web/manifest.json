@@ -1,11 +1,11 @@
 {
-    "name": "volleyball_finder",
-    "short_name": "volleyball_finder",
+    "name": "Chuyền Ơi",
+    "short_name": "Chuyền Ơi",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FF6B2C",
+    "theme_color": "#FF6B2C",
+    "description": "Tìm sân và kèo bóng chuyền gần bạn.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
