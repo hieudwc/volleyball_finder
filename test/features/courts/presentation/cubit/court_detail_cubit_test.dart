@@ -60,10 +60,7 @@ void main() {
       act: (cubit) => cubit.loadCourt('court-01'),
       expect: () => [
         const CourtDetailState(status: CourtDetailStatus.loading),
-        CourtDetailState(
-          status: CourtDetailStatus.success,
-          court: sampleCourt,
-        ),
+        CourtDetailState(status: CourtDetailStatus.success, court: sampleCourt),
       ],
       verify: (_) {
         verify(() => mockRepository.getCourtById('court-01')).called(1);

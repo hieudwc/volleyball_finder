@@ -69,8 +69,7 @@ void main() {
     if (GetIt.instance.isRegistered<CourtRepository>()) {
       GetIt.instance.unregister<CourtRepository>();
     }
-    GetIt.instance
-        .registerLazySingleton<CourtRepository>(() => mockRepository);
+    GetIt.instance.registerLazySingleton<CourtRepository>(() => mockRepository);
   });
 
   tearDown(() {

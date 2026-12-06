@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:volleyball_finder/core/theme/app_colors.dart';
+import 'package:volleyball_finder/core/theme/app_icons.dart';
+import 'package:volleyball_finder/core/theme/app_text_styles.dart';
+import 'package:volleyball_finder/core/widgets/app_button.dart';
 import 'package:volleyball_finder/core/widgets/centered_scroll_view.dart';
+import 'package:volleyball_finder/core/widgets/display.dart';
 
-/// Màn hình/khối hiển thị khi dữ liệu trống.
+/// Trạng thái rỗng (Figma › 1.3 Không có kết quả, 5.3, 4.4...).
 class EmptyView extends StatelessWidget {
   const EmptyView({
     super.key,
     required this.title,
     this.subtitle,
-    this.icon = Icons.sports_volleyball_outlined,
+    this.icon = AppIcons.search,
     this.actionLabel,
     this.onAction,
+    this.brandIcon = false,
   });
 
   final String title;
@@ -18,39 +24,44 @@ class EmptyView extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
+  /// Vòng tròn icon màu cam nhạt thay vì xám.
+  final bool brandIcon;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return CenteredScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: 64,
-            color: theme.colorScheme.secondary.withValues(alpha: 0.45),
+          IconCircle(
+            icon: icon,
+            size: 72,
+            color: brandIcon ? AppColors.primary : AppColors.secondaryLabel,
+            background: brandIcon
+                ? AppColors.primarySoft
+                : AppColors.tertiaryFill,
           ),
-          const SizedBox(height: 16),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          const SizedBox(height: 12),
+          Text(title, textAlign: TextAlign.center, style: AppTextStyles.title3),
           if (subtitle != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               subtitle!,
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+              style: AppTextStyles.subheadline.copyWith(
+                color: AppColors.secondaryLabel,
               ),
             ),
           ],
           if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: 20),
-            OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+            const SizedBox(height: 16),
+            AppButton(
+              label: actionLabel!,
+              onPressed: onAction,
+              style: AppButtonStyle.tinted,
+              size: AppButtonSize.medium,
+            ),
           ],
         ],
       ),

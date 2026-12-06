@@ -313,6 +313,11 @@ class CourtListState extends Equatable {
 | Nền | sáng (`#F7F8FA` hoặc tương tự) |
 | Bo góc card | 16px |
 
+**Thiết kế chi tiết:** file Figma "Volleyball Finder" (Foundations, Components, 26 màn theo 6 nhóm chức năng). Code dùng đúng token đó:
+- `lib/core/theme/`: `AppColors` (màu ngữ nghĩa kiểu iOS), `AppTextStyles` (thang Dynamic Type), `AppSpacing`/`AppRadius`, `AppIcons` (CupertinoIcons).
+- `lib/core/widgets/`: `AppButton`, `AppChip`, `AppSearchField`, `InsetGroup`/`ListRowTile`, `RatingView`, `AppTag`, `OverlayBadge`, `CircleIconButton`, `LargeTitleHeader`, `IosTabBar`, `EmptyView`, `ErrorView`, `Pressable`.
+- Màn mới dùng các widget này thay vì widget Material mặc định; không tự đặt màu/cỡ chữ rời.
+
 **Bottom navigation (5 tab):** Sân · Bản đồ · Tìm kèo · Yêu thích · Cá nhân.
 
 **Các màn hình:**
@@ -361,4 +366,7 @@ Bản mẫu giao diện HTML được dựng bằng Open Design (chỉ dùng là
 - Môi trường: Flutter 3.32.5 (stable), Android SDK 36, Android Studio. Phát triển trên Windows nên chỉ build/chạy được Android và Web; iOS cần máy Mac.
 - Đã xong Bước 1–3: khung app (theme, go_router, get_it), tính năng courts với `FakeCourtRepository` (danh sách, tìm kiếm không dấu có debounce, lọc loại sân, chi tiết sân, Gọi/Zalo/Chỉ đường), vị trí (`LocationService` + `geolocator`), khoảng cách trên card, chip "Gần tôi", màn Bản đồ (`CourtMapCubit`, ghim sân, nút vị trí, bottom sheet xem nhanh).
 - `GeoPointData` nằm ở `lib/core/geo/geo_point.dart` (được export lại từ `court.dart`).
-- Chưa có: Firebase project (Bước 4 trở đi).
+- Bước 4 (Firebase): project `volleyball-finder` (Firestore ở `asia-southeast1`, gói Spark). `FirestoreCourtRepository` đọc `courts` (lọc `status`/`type` trên server, tìm từ khóa không dấu ở app). `firestore.rules`: ai cũng đọc `courts`, chỉ admin ghi; còn lại chặn. Script import CSV ở `tools/import_courts/` (Node + Admin SDK, xem README trong đó).
+- Chạy app: mặc định dùng Firestore; `--dart-define=USE_FAKE_DATA=true` để dùng dữ liệu giả, không cần Firebase. Bản đồ: thêm `--dart-define=MAPTILER_KEY=...`.
+- Android `minSdk = 24` (yêu cầu của Firebase).
+- Chưa có: đăng nhập, đánh giá, yêu thích, tìm kèo (Bước 5 trở đi).

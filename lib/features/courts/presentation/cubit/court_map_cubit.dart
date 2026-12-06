@@ -41,6 +41,30 @@ class CourtMapCubit extends Cubit<CourtMapState> {
     }
   }
 
+  /// Lọc theo từ khóa (không dấu) trên danh sách đã tải.
+  void searchChanged(String query) {
+    if (query == state.filter.query) return;
+    emit(state.copyWith(filter: state.filter.copyWith(query: query)));
+  }
+
+  /// Lọc theo loại sân; `null` để hiện tất cả.
+  void filterByType(CourtType? type) {
+    if (type == state.filter.type) return;
+    emit(
+      state.copyWith(
+        filter: type == null
+            ? state.filter.copyWith(clearType: true)
+            : state.filter.copyWith(type: type),
+      ),
+    );
+  }
+
+  /// Ẩn banner lỗi định vị.
+  void dismissLocationFailure() {
+    if (state.locationFailure == null) return;
+    emit(state.copyWith(clearLocationFailure: true));
+  }
+
   /// Lấy vị trí hiện tại theo yêu cầu người dùng (nút "Vị trí của tôi").
   ///
   /// Trả về vị trí để UI di chuyển bản đồ; `null` nếu thất bại (khi đó

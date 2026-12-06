@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:volleyball_finder/core/constants/app_strings.dart';
+import 'package:volleyball_finder/core/theme/app_icons.dart';
+import 'package:volleyball_finder/core/widgets/ios_tab_bar.dart';
 import 'package:volleyball_finder/core/widgets/placeholder_screen.dart';
 import 'package:volleyball_finder/features/courts/presentation/screens/court_detail_screen.dart';
 import 'package:volleyball_finder/features/courts/presentation/screens/court_list_screen.dart';
@@ -40,7 +42,9 @@ final GoRouter appRouter = GoRouter(
               path: '/matches',
               builder: (context, state) => const PlaceholderScreen(
                 title: AppStrings.tabMatches,
-                icon: Icons.groups_outlined,
+                icon: AppIcons.players,
+                message: AppStrings.matchesComingSoonTitle,
+                detail: AppStrings.matchesComingSoonDetail,
               ),
             ),
           ],
@@ -51,7 +55,9 @@ final GoRouter appRouter = GoRouter(
               path: '/favorites',
               builder: (context, state) => const PlaceholderScreen(
                 title: AppStrings.tabFavorites,
-                icon: Icons.favorite_border_rounded,
+                icon: AppIcons.heart,
+                message: AppStrings.favoritesComingSoonTitle,
+                detail: AppStrings.favoritesComingSoonDetail,
               ),
             ),
           ],
@@ -62,7 +68,9 @@ final GoRouter appRouter = GoRouter(
               path: '/profile',
               builder: (context, state) => const PlaceholderScreen(
                 title: AppStrings.tabProfile,
-                icon: Icons.person_outline_rounded,
+                icon: AppIcons.person,
+                message: AppStrings.profileComingSoonTitle,
+                detail: AppStrings.profileComingSoonDetail,
               ),
             ),
           ],
@@ -85,45 +93,51 @@ class _MainShellScaffold extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
+  static const _tabs = [
+    IosTabItem(
+      label: AppStrings.tabCourts,
+      icon: AppIcons.courts,
+      activeIcon: AppIcons.courtsFill,
+    ),
+    IosTabItem(
+      label: AppStrings.tabMap,
+      icon: AppIcons.map,
+      activeIcon: AppIcons.mapFill,
+    ),
+    IosTabItem(
+      label: AppStrings.tabMatches,
+      icon: AppIcons.players,
+      activeIcon: AppIcons.playersFill,
+    ),
+    IosTabItem(
+      label: AppStrings.tabFavorites,
+      icon: AppIcons.heart,
+      activeIcon: AppIcons.heartFill,
+    ),
+    IosTabItem(
+      label: AppStrings.tabProfile,
+      icon: AppIcons.person,
+      activeIcon: AppIcons.personFill,
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // Nội dung cuộn xuống dưới thanh tab mờ, như iOS.
+      extendBody: true,
+      // Không co giãn theo bàn phím ở khung ngoài: mỗi tab tự xử lý.
+      // Nếu để mặc định, cả danh sách bị tính lại ở mọi khung hình khi bàn
+      // phím trượt lên/xuống, gây giật trên máy yếu.
+      resizeToAvoidBottomInset: false,
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) {
-          navigationShell.goBranch(
-            index,
-            initialLocation: index == navigationShell.currentIndex,
-          );
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.sports_volleyball_outlined),
-            selectedIcon: Icon(Icons.sports_volleyball_rounded),
-            label: AppStrings.tabCourts,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.map_outlined),
-            selectedIcon: Icon(Icons.map_rounded),
-            label: AppStrings.tabMap,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.groups_outlined),
-            selectedIcon: Icon(Icons.groups_rounded),
-            label: AppStrings.tabMatches,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.favorite_border_rounded),
-            selectedIcon: Icon(Icons.favorite_rounded),
-            label: AppStrings.tabFavorites,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: AppStrings.tabProfile,
-          ),
-        ],
+      bottomNavigationBar: IosTabBar(
+        items: _tabs,
+        currentIndex: navigationShell.currentIndex,
+        onTap: (index) => navigationShell.goBranch(
+          index,
+          initialLocation: index == navigationShell.currentIndex,
+        ),
       ),
     );
   }

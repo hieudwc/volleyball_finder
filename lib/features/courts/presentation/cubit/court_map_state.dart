@@ -13,6 +13,7 @@ class CourtMapState extends Equatable {
     this.userLocation,
     this.isLocating = false,
     this.locationFailure,
+    this.filter = const CourtFilter(),
   });
 
   final CourtMapStatus status;
@@ -27,6 +28,13 @@ class CourtMapState extends Equatable {
 
   /// Lỗi định vị gần nhất do người dùng yêu cầu (để UI hiện SnackBar).
   final LocationFailure? locationFailure;
+
+  /// Từ khóa và loại sân đang lọc trên bản đồ (lọc ngay trên máy).
+  final CourtFilter filter;
+
+  /// Các sân hiển thị trên bản đồ sau khi áp [filter].
+  List<Court> get visibleCourts =>
+      filter.hasActiveFilter ? courts.where(filter.matches).toList() : courts;
 
   /// Khoảng cách (mét) từ người dùng tới [court], `null` nếu chưa có vị trí.
   double? distanceTo(Court court) {
@@ -44,6 +52,7 @@ class CourtMapState extends Equatable {
     bool? isLocating,
     LocationFailure? locationFailure,
     bool clearLocationFailure = false,
+    CourtFilter? filter,
   }) {
     return CourtMapState(
       status: status ?? this.status,
@@ -56,6 +65,7 @@ class CourtMapState extends Equatable {
       locationFailure: clearLocationFailure
           ? null
           : (locationFailure ?? this.locationFailure),
+      filter: filter ?? this.filter,
     );
   }
 
@@ -67,5 +77,6 @@ class CourtMapState extends Equatable {
     userLocation,
     isLocating,
     locationFailure,
+    filter,
   ];
 }

@@ -1,20 +1,29 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:volleyball_finder/app/di.dart';
 import 'package:volleyball_finder/core/constants/app_strings.dart';
 import 'package:volleyball_finder/core/services/location_service.dart';
+import 'package:volleyball_finder/core/theme/app_colors.dart';
+import 'package:volleyball_finder/core/theme/app_icons.dart';
+import 'package:volleyball_finder/core/theme/app_spacing.dart';
+import 'package:volleyball_finder/core/theme/app_text_styles.dart';
 import 'package:volleyball_finder/core/utils/distance_utils.dart';
-import 'package:volleyball_finder/core/widgets/location_failure_snackbar.dart';
+import 'package:volleyball_finder/core/widgets/app_chip.dart';
+import 'package:volleyball_finder/core/widgets/app_search_field.dart';
+import 'package:volleyball_finder/core/widgets/display.dart';
 import 'package:volleyball_finder/core/widgets/empty_view.dart';
 import 'package:volleyball_finder/core/widgets/error_view.dart';
+import 'package:volleyball_finder/core/widgets/location_failure_snackbar.dart';
 import 'package:volleyball_finder/features/courts/domain/entities/court.dart';
 import 'package:volleyball_finder/features/courts/domain/repositories/court_repository.dart';
 import 'package:volleyball_finder/features/courts/presentation/cubit/court_list_cubit.dart';
 import 'package:volleyball_finder/features/courts/presentation/cubit/court_list_state.dart';
 import 'package:volleyball_finder/features/courts/presentation/widgets/court_card.dart';
 
-/// Màn hình danh sách sân bóng chuyền kèm tìm kiếm và lọc theo loại sân.
+/// Danh sách sân (Figma › 01 · Sân › 1.1–1.4): tiêu đề lớn, ô tìm kiếm,
+/// chip lọc, card sân; có trạng thái đang tải, rỗng, lỗi.
 class CourtListScreen extends StatelessWidget {
   const CourtListScreen({super.key});
 
@@ -46,13 +55,25 @@ class _CourtListViewState extends State<_CourtListView> {
     super.dispose();
   }
 
+  void _showFavoriteComingSoon() {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text(AppStrings.favoriteComingSoon),
+          duration: Duration(seconds: 2),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<CourtListCubit>();
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     return MultiBlocListener(
       listeners: [
         BlocListener<CourtListCubit, CourtListState>(
-          // Chỉ hiện SnackBar lỗi khi đã có dữ liệu cũ (tránh trùng với
-          // ErrorView), và chỉ một lần khi vừa chuyển sang lỗi.
+          // Lỗi khi đã có dữ liệu cũ: giữ danh sách, báo bằng SnackBar.
           listenWhen: (prev, curr) =>
               prev.status != curr.status &&
               curr.status == CourtListStatus.failure &&
@@ -81,82 +102,86 @@ class _CourtListViewState extends State<_CourtListView> {
         ),
       ],
       child: Scaffold(
-        appBar: AppBar(title: const Text(AppStrings.courtListTitle)),
-        // Tắt resize để bàn phím overlay thay vì đẩy nội dung lên,
-        // tránh overflow vì Column + Expanded bị ép quá nhỏ.
+        // Bàn phím phủ lên nội dung thay vì đẩy lên (tránh ép layout).
         resizeToAvoidBottomInset: false,
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: BlocBuilder<CourtListCubit, CourtListState>(
-                buildWhen: (prev, curr) =>
-                    prev.filter.query != curr.filter.query,
-                builder: (context, state) {
-                  return TextField(
-                    controller: _searchController,
-                    textInputAction: TextInputAction.search,
-                    onChanged: context.read<CourtListCubit>().searchChanged,
-                    decoration: InputDecoration(
-                      hintText: AppStrings.searchHint,
-                      prefixIcon: const Icon(Icons.search_rounded),
-                      suffixIcon: state.filter.query.isNotEmpty
-                          ? IconButton(
-                              onPressed: () {
-                                _searchController.clear();
-                                // Nút X: xóa và tải ngay, không debounce
-                                context.read<CourtListCubit>().clearSearch();
-                              },
-                              icon: const Icon(Icons.close_rounded),
-                            )
-                          : null,
-                    ),
-                  );
-                },
+        body: SafeArea(
+          bottom: false,
+          child: CustomScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            slivers: [
+              CupertinoSliverRefreshControl(onRefresh: cubit.loadCourts),
+              const SliverToBoxAdapter(
+                child: LargeTitleHeader(title: AppStrings.courtListTitle),
               ),
-            ),
-            _CourtTypeFilterBar(),
-            Expanded(
-              child: _CourtListBody(searchController: _searchController),
-            ),
-          ],
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.screen,
+                  ),
+                  child: AppSearchField(
+                    controller: _searchController,
+                    hintText: AppStrings.searchHint,
+                    onChanged: cubit.searchChanged,
+                    // Nút X: xóa và tải lại ngay, không debounce.
+                    onClear: cubit.clearSearch,
+                  ),
+                ),
+              ),
+              const SliverToBoxAdapter(child: _FilterBar()),
+              BlocBuilder<CourtListCubit, CourtListState>(
+                builder: (context, state) =>
+                    _buildBody(context, state, bottomInset),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
-}
 
-class _CourtListBody extends StatelessWidget {
-  const _CourtListBody({required this.searchController});
+  Widget _buildBody(
+    BuildContext context,
+    CourtListState state,
+    double bottomInset,
+  ) {
+    final cubit = context.read<CourtListCubit>();
+    final isLoading =
+        state.status == CourtListStatus.loading ||
+        state.status == CourtListStatus.initial;
+    final courts = state.visibleCourts;
 
-  final TextEditingController searchController;
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<CourtListCubit, CourtListState>(
-      builder: (context, state) {
-        final isLoading =
-            state.status == CourtListStatus.loading ||
-            state.status == CourtListStatus.initial;
-        final hasCourts = state.courts.isNotEmpty;
-        final hasError = state.status == CourtListStatus.failure;
-
-        // Toàn màn hình loading chỉ khi chưa có dữ liệu
-        if (isLoading && !hasCourts) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        // Toàn màn hình lỗi chỉ khi không có dữ liệu cũ
-        if (hasError && !hasCourts) {
-          return ErrorView(
-            message: state.errorMessage ?? AppStrings.genericError,
-            onRetry: () => context.read<CourtListCubit>().loadCourts(),
-          );
-        }
-
-        // Danh sách rỗng sau khi tải xong
-        if (state.status == CourtListStatus.success && !hasCourts) {
-          return EmptyView(
+    if (isLoading && courts.isEmpty) {
+      return SliverPadding(
+        padding: EdgeInsets.fromLTRB(16, 14, 16, bottomInset + 16),
+        sliver: SliverList.separated(
+          itemCount: 2,
+          separatorBuilder: (_, _) => const SizedBox(height: 16),
+          itemBuilder: (_, _) => const _SkeletonCard(),
+        ),
+      );
+    }
+    if (state.status == CourtListStatus.failure && courts.isEmpty) {
+      return SliverFillRemaining(
+        // true: không đo trước chiều cao con (EmptyView/ErrorView dùng
+        // LayoutBuilder, vốn không hỗ trợ đo trước → lỗi trắng màn hình).
+        hasScrollBody: true,
+        child: ErrorView(
+          message: state.errorMessage ?? AppStrings.genericError,
+          onRetry: cubit.loadCourts,
+        ),
+      );
+    }
+    if (courts.isEmpty) {
+      return SliverFillRemaining(
+        // true: không đo trước chiều cao con (EmptyView/ErrorView dùng
+        // LayoutBuilder, vốn không hỗ trợ đo trước → lỗi trắng màn hình).
+        hasScrollBody: true,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: bottomInset),
+          child: EmptyView(
             title: AppStrings.emptyCourtsTitle,
             subtitle: AppStrings.emptyCourtsSubtitle,
             actionLabel: state.filter.hasActiveFilter
@@ -164,62 +189,71 @@ class _CourtListBody extends StatelessWidget {
                 : null,
             onAction: state.filter.hasActiveFilter
                 ? () {
-                    searchController.clear();
-                    context.read<CourtListCubit>().clearFilters();
+                    _searchController.clear();
+                    cubit.clearFilters();
                   }
                 : null,
-          );
-        }
+          ),
+        ),
+      );
+    }
 
-        // Có dữ liệu: hiện danh sách + LinearProgressIndicator mỏng khi reload
-        final courts = state.visibleCourts;
-        return Stack(
-          children: [
-            RefreshIndicator(
-              onRefresh: () => context.read<CourtListCubit>().loadCourts(),
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-                itemCount: courts.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 14),
-                itemBuilder: (context, index) {
-                  final court = courts[index];
-                  final distance = state.distanceTo(court);
-                  return CourtCard(
-                    court: court,
-                    distanceText: distance == null
-                        ? null
-                        : DistanceUtils.format(distance),
-                    onTap: () => context.push('/courts/${court.id}'),
-                    onFavoriteTap: () {
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          const SnackBar(
-                            content: Text(AppStrings.favoriteComingSoon),
-                            duration: Duration(seconds: 2),
-                          ),
-                        );
-                    },
-                  );
-                },
-              ),
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, bottomInset + 16),
+      sliver: SliverList.list(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _resultSummary(state, courts.length),
+                    style: AppTextStyles.footnote.copyWith(
+                      color: AppColors.secondaryLabel,
+                    ),
+                  ),
+                ),
+                if (isLoading)
+                  const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+              ],
             ),
-            // LinearProgressIndicator mỏng trên đầu danh sách khi tải lại
-            if (isLoading && hasCourts)
-              const Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: LinearProgressIndicator(minHeight: 3),
-              ),
+          ),
+          for (final court in courts) ...[
+            CourtCard(
+              court: court,
+              distanceText: state.distanceTo(court) == null
+                  ? null
+                  : DistanceUtils.format(state.distanceTo(court)!),
+              onTap: () => context.push('/courts/${court.id}'),
+              onFavoriteTap: _showFavoriteComingSoon,
+            ),
+            const SizedBox(height: 16),
           ],
-        );
-      },
+        ],
+      ),
     );
+  }
+
+  String _resultSummary(CourtListState state, int count) {
+    final query = state.filter.query.trim();
+    final head = query.isEmpty
+        ? '$count ${AppStrings.courtUnit}'
+        : '$count ${AppStrings.courtUnit} ${AppStrings.matching} “$query”';
+    final sort = state.sortByDistance && state.userLocation != null
+        ? AppStrings.sortedByDistance
+        : AppStrings.sortedByRating;
+    return '$head · $sort';
   }
 }
 
-class _CourtTypeFilterBar extends StatelessWidget {
+class _FilterBar extends StatelessWidget {
+  const _FilterBar();
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<CourtListCubit, CourtListState>(
@@ -229,51 +263,76 @@ class _CourtTypeFilterBar extends StatelessWidget {
           prev.isLocating != curr.isLocating,
       builder: (context, state) {
         final cubit = context.read<CourtListCubit>();
-        final selectedType = state.filter.type;
-        final items = <(CourtType?, String)>[
+        final types = <(CourtType?, String)>[
           (null, AppStrings.filterAll),
           (CourtType.indoor, AppStrings.filterIndoor),
           (CourtType.outdoor, AppStrings.filterOutdoor),
           (CourtType.beach, AppStrings.filterBeach),
         ];
-
         return SizedBox(
-          height: 48,
+          height: 56,
           child: ListView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
             children: [
-              FilterChip(
-                avatar: state.isLocating
+              AppChip(
+                label: AppStrings.filterNearMe,
+                selected: state.sortByDistance,
+                icon: AppIcons.nearMe,
+                leading: state.isLocating
                     ? const SizedBox(
-                        width: 16,
-                        height: 16,
+                        width: 14,
+                        height: 14,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Icon(
-                        Icons.near_me_rounded,
-                        size: 18,
-                        color: state.sortByDistance
-                            ? Theme.of(context).colorScheme.primary
-                            : null,
-                      ),
-                showCheckmark: false,
-                label: const Text(AppStrings.filterNearMe),
-                selected: state.sortByDistance,
-                onSelected: (_) => cubit.toggleNearMe(),
+                    : null,
+                onTap: cubit.toggleNearMe,
               ),
-              for (final (type, label) in items) ...[
+              for (final (type, label) in types) ...[
                 const SizedBox(width: 8),
-                FilterChip(
-                  label: Text(label),
-                  selected: selectedType == type,
-                  onSelected: (_) => cubit.filterByType(type),
+                AppChip(
+                  label: label,
+                  selected: state.filter.type == type,
+                  onTap: () => cubit.filterByType(type),
                 ),
               ],
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _SkeletonCard extends StatelessWidget {
+  const _SkeletonCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: const ColoredBox(
+        color: AppColors.secondaryGroupedBackground,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SkeletonBox(height: 168, radius: 0, width: double.infinity),
+            Padding(
+              padding: EdgeInsets.fromLTRB(14, 14, 14, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SkeletonBox(width: 220, height: 16),
+                  SizedBox(height: 10),
+                  SkeletonBox(width: 280, height: 12),
+                  SizedBox(height: 10),
+                  SkeletonBox(width: 160, height: 12),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

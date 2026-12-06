@@ -138,4 +138,57 @@ void main() {
       ],
     );
   });
+
+  group('CourtMapCubit - lọc trên bản đồ', () {
+    final beach = Court(
+      id: '2',
+      name: 'Sân bóng chuyền bãi biển Mỹ Đình',
+      address: 'Lê Đức Thọ',
+      city: 'Hà Nội',
+      district: 'Nam Từ Liêm',
+      location: const GeoPointData(latitude: 21.0205, longitude: 105.7641),
+      geohash: 'w7epwdxj6',
+      type: CourtType.beach,
+      surface: CourtSurface.sand,
+      courtCount: 4,
+      priceMin: 180000,
+      priceMax: 260000,
+      openHours: const {},
+      amenities: const [],
+      createdAt: baseDate,
+      updatedAt: baseDate,
+    );
+
+    test('tìm không dấu và lọc loại sân, không gọi lại repository', () async {
+      when(
+        () => mockRepository.getCourts(filter: any(named: 'filter')),
+      ).thenAnswer((_) async => [court, beach]);
+      final cubit = buildCubit();
+      await cubit.loadCourts();
+
+      cubit.searchChanged('my dinh');
+      expect(cubit.state.visibleCourts, [beach]);
+
+      cubit.searchChanged('');
+      cubit.filterByType(CourtType.indoor);
+      expect(cubit.state.visibleCourts, [court]);
+
+      cubit.filterByType(null);
+      expect(cubit.state.visibleCourts, [court, beach]);
+      verify(
+        () => mockRepository.getCourts(filter: any(named: 'filter')),
+      ).called(1);
+      await cubit.close();
+    });
+
+    blocTest<CourtMapCubit, CourtMapState>(
+      'dismissLocationFailure ẩn banner lỗi định vị',
+      build: buildCubit,
+      seed: () => const CourtMapState(
+        locationFailure: LocationFailure.permissionDenied,
+      ),
+      act: (cubit) => cubit.dismissLocationFailure(),
+      expect: () => const [CourtMapState()],
+    );
+  });
 }

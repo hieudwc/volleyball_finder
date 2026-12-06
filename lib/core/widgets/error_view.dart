@@ -1,8 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:volleyball_finder/core/widgets/centered_scroll_view.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:volleyball_finder/core/constants/app_strings.dart';
+import 'package:volleyball_finder/core/theme/app_colors.dart';
+import 'package:volleyball_finder/core/theme/app_text_styles.dart';
+import 'package:volleyball_finder/core/widgets/app_button.dart';
+import 'package:volleyball_finder/core/widgets/centered_scroll_view.dart';
+import 'package:volleyball_finder/core/widgets/display.dart';
 
-/// Khối hiển thị trạng thái lỗi kèm nút thử lại.
+/// Trạng thái lỗi kèm nút thử lại.
 class ErrorView extends StatelessWidget {
   const ErrorView({super.key, required this.message, this.onRetry});
 
@@ -11,30 +15,31 @@ class ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return CenteredScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.error_outline_rounded,
-            size: 60,
-            color: theme.colorScheme.error,
+          const IconCircle(
+            icon: CupertinoIcons.exclamationmark_triangle,
+            size: 72,
+            color: AppColors.red,
+            background: Color(0x1FFF3B30),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTextStyles.headline,
           ),
           if (onRetry != null) ...[
-            const SizedBox(height: 20),
-            FilledButton.icon(
+            const SizedBox(height: 16),
+            AppButton(
+              label: AppStrings.retry,
               onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text(AppStrings.retry),
+              style: AppButtonStyle.tinted,
+              size: AppButtonSize.medium,
+              icon: CupertinoIcons.arrow_clockwise,
             ),
           ],
         ],
