@@ -7,6 +7,10 @@ import 'package:volleyball_finder/core/widgets/placeholder_screen.dart';
 import 'package:volleyball_finder/features/courts/presentation/screens/court_detail_screen.dart';
 import 'package:volleyball_finder/features/courts/presentation/screens/court_list_screen.dart';
 import 'package:volleyball_finder/features/courts/presentation/screens/court_map_screen.dart';
+import 'package:volleyball_finder/features/auth/presentation/screens/email_auth_screen.dart';
+import 'package:volleyball_finder/features/auth/presentation/screens/sign_in_screen.dart';
+import 'package:volleyball_finder/features/profile/presentation/screens/edit_profile_screen.dart';
+import 'package:volleyball_finder/features/profile/presentation/screens/profile_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -66,16 +70,33 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/profile',
-              builder: (context, state) => const PlaceholderScreen(
-                title: AppStrings.tabProfile,
-                icon: AppIcons.person,
-                message: AppStrings.profileComingSoonTitle,
-                detail: AppStrings.profileComingSoonDetail,
-              ),
+              builder: (context, state) => const ProfileScreen(),
             ),
           ],
         ),
       ],
+    ),
+    // Luồng đăng nhập và sửa hồ sơ mở toàn màn hình, che thanh tab.
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/sign-in',
+      pageBuilder: (context, state) =>
+          const MaterialPage(fullscreenDialog: true, child: SignInScreen()),
+      routes: [
+        GoRoute(
+          parentNavigatorKey: _rootNavigatorKey,
+          path: 'email',
+          builder: (context, state) => const EmailAuthScreen(),
+        ),
+      ],
+    ),
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/profile/edit',
+      pageBuilder: (context, state) => const MaterialPage(
+        fullscreenDialog: true,
+        child: EditProfileScreen(),
+      ),
     ),
     GoRoute(
       parentNavigatorKey: _rootNavigatorKey,

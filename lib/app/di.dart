@@ -1,4 +1,10 @@
 import 'package:get_it/get_it.dart';
+import 'package:volleyball_finder/features/auth/data/fake_auth_repository.dart';
+import 'package:volleyball_finder/features/auth/data/firebase_auth_repository.dart';
+import 'package:volleyball_finder/features/auth/domain/auth_repository.dart';
+import 'package:volleyball_finder/features/profile/data/fake_profile_repository.dart';
+import 'package:volleyball_finder/features/profile/data/firestore_profile_repository.dart';
+import 'package:volleyball_finder/features/profile/domain/profile_repository.dart';
 import 'package:volleyball_finder/core/services/geolocator_location_service.dart';
 import 'package:volleyball_finder/core/services/location_service.dart';
 import 'package:volleyball_finder/features/courts/data/repositories/fake_court_repository.dart';
@@ -15,6 +21,17 @@ void setupDependencies({bool useFakeData = false}) {
   if (!getIt.isRegistered<CourtRepository>()) {
     getIt.registerLazySingleton<CourtRepository>(
       () => useFakeData ? FakeCourtRepository() : FirestoreCourtRepository(),
+    );
+  }
+  if (!getIt.isRegistered<AuthRepository>()) {
+    getIt.registerLazySingleton<AuthRepository>(
+      () => useFakeData ? FakeAuthRepository() : FirebaseAuthRepository(),
+    );
+  }
+  if (!getIt.isRegistered<ProfileRepository>()) {
+    getIt.registerLazySingleton<ProfileRepository>(
+      () =>
+          useFakeData ? FakeProfileRepository() : FirestoreProfileRepository(),
     );
   }
   if (!getIt.isRegistered<LocationService>()) {

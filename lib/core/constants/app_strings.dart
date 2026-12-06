@@ -94,6 +94,82 @@ abstract final class AppStrings {
   static const todayPrefix = 'Hôm nay:';
   static const noHoursData = 'Chưa có thông tin';
 
+  // Auth
+  static const appTagline =
+      'Tìm sân gần bạn, xem giá và đánh giá, ghép kèo khi thiếu người.';
+  static const continueWithGoogle = 'Tiếp tục với Google';
+  static const continueWithEmail = 'Đăng nhập bằng email';
+  static const skipSignIn = 'Bỏ qua, xem sân trước';
+  static const termsNote =
+      'Khi tiếp tục, bạn đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư.';
+  static const signIn = 'Đăng nhập';
+  static const register = 'Tạo tài khoản';
+  static const nameLabel = 'Tên';
+  static const nameHint = 'Tên hiển thị';
+  static const emailLabel = 'Email';
+  static const emailHint = 'ban@email.com';
+  static const passwordLabel = 'Mật khẩu';
+  static const passwordHint = 'Tối thiểu 6 ký tự';
+  static const forgotPassword = 'Quên mật khẩu?';
+  static const resetPasswordSent =
+      'Đã gửi email đặt lại mật khẩu. Hãy kiểm tra hộp thư (cả mục Spam).';
+  static const enterEmailFirst = 'Nhập email để nhận link đặt lại mật khẩu.';
+  static const invalidEmailInput = 'Email không hợp lệ.';
+  static const shortPasswordInput = 'Mật khẩu cần ít nhất 6 ký tự.';
+  static const emptyNameInput = 'Hãy nhập tên hiển thị.';
+  static const authCancelled = 'Đã hủy đăng nhập.';
+  static const authInvalidCredentials = 'Email hoặc mật khẩu không đúng.';
+  static const authEmailInUse = 'Email này đã có tài khoản. Hãy đăng nhập.';
+  static const authWeakPassword = 'Mật khẩu quá yếu, hãy dùng ít nhất 6 ký tự.';
+  static const authInvalidEmail = 'Email không hợp lệ.';
+  static const authUserDisabled = 'Tài khoản đã bị khóa.';
+  static const authTooManyRequests = 'Thử quá nhiều lần. Vui lòng đợi một lúc.';
+  static const authNetwork = 'Không có kết nối mạng.';
+  static const authProviderDisabled =
+      'Cách đăng nhập này chưa được bật trên máy chủ.';
+  static const authGoogleNotConfigured =
+      'Đăng nhập Google chưa được cấu hình cho ứng dụng.';
+  static const authUnknown = 'Không đăng nhập được. Vui lòng thử lại.';
+
+  // Profile
+  static const signInToContinueTitle = 'Đăng nhập để dùng đầy đủ';
+  static const signInToContinueDetail =
+      'Lưu sân yêu thích, viết đánh giá và ghép kèo. Bạn vẫn xem sân mà không cần đăng nhập.';
+  static const edit = 'Sửa';
+  static const save = 'Lưu';
+  static const cancel = 'Hủy';
+  static const profileTitle = 'Hồ sơ';
+  static const positionsTitle = 'Vị trí chơi';
+  static const positionsEditTitle = 'Vị trí chơi (chọn nhiều)';
+  static const skillTitle = 'Trình độ';
+  static const activityTitle = 'Hoạt động';
+  static const settingsTitle = 'Cài đặt';
+  static const accountTitle = 'Tài khoản';
+  static const myFavorites = 'Sân yêu thích';
+  static const myReviews = 'Đánh giá của tôi';
+  static const comingSoonShort = 'Sắp có';
+  static const locationPermission = 'Quyền vị trí';
+  static const signOut = 'Đăng xuất';
+  static const signOutConfirm = 'Đăng xuất khỏi tài khoản này?';
+  static const notSet = 'Chưa đặt';
+  static const phoneZaloLabel = 'SĐT/Zalo';
+  static const phoneZaloHint = 'Để người chơi liên hệ khi ghép kèo';
+  static const districtLabel = 'Quận/huyện';
+  static const cityLabel = 'Thành phố';
+  static const infoTitle = 'Thông tin';
+  static const profileSaved = 'Đã lưu hồ sơ.';
+  static const profileSaveError = 'Không lưu được hồ sơ. Vui lòng thử lại.';
+  static const emailReadonlyNote =
+      'Email dùng để đăng nhập nên không đổi được ở đây.';
+  static const positionSetter = 'Chuyền hai';
+  static const positionOutside = 'Chủ công';
+  static const positionOpposite = 'Đối chuyền';
+  static const positionMiddle = 'Phụ công';
+  static const positionLibero = 'Libero';
+  static const skillBeginner = 'Mới chơi';
+  static const skillIntermediate = 'Trung bình';
+  static const skillAdvanced = 'Khá';
+
   // Surfaces
   static const surfaceWood = 'Sàn gỗ';
   static const surfaceConcrete = 'Bê tông';

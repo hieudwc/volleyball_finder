@@ -12,7 +12,20 @@
           "package_name": "com.volleyballfinder.volleyball_finder"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "75979630491-463bikbdl0v35a2h5tnug2pgd0lnk0g1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.volleyballfinder.volleyball_finder",
+            "certificate_hash": "8d17fdc5f250462f633225b4519a517c3d2b3ec0"
+          }
+        },
+        {
+          "client_id": "75979630491-qi8v4g2li1s1meft5bonmkqaarvdlg7j.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBq2GROaZehHBT0Uzg77GTr6v5ueiK3Kw0"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "75979630491-qi8v4g2li1s1meft5bonmkqaarvdlg7j.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "75979630491-hhg53q6nna6bo9hll0buh1kohe8771f7.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.volleyballfinder.volleyballFinder"
+              }
+            }
+          ]
         }
       }
     }

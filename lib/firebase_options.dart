@@ -62,13 +62,14 @@ class DefaultFirebaseOptions {
     projectId: 'volleyball-finder',
     storageBucket: 'volleyball-finder.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyD8ubhx4BVOkj68jRNIvx_5eH2eoiHulO0',
     appId: '1:75979630491:ios:1c7105157c09914ba0a33e',
     messagingSenderId: '75979630491',
     projectId: 'volleyball-finder',
     storageBucket: 'volleyball-finder.firebasestorage.app',
+    androidClientId: '75979630491-463bikbdl0v35a2h5tnug2pgd0lnk0g1.apps.googleusercontent.com',
+    iosClientId: '75979630491-hhg53q6nna6bo9hll0buh1kohe8771f7.apps.googleusercontent.com',
     iosBundleId: 'com.volleyballfinder.volleyballFinder',
   );
 }
